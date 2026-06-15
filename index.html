@@ -1,0 +1,3691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظرية الزمر - Group Theory | جامعة سوهاج</title>
+<meta name="description" content="تطبيق تفاعلي تعليمي لمادة نظرية الزمر - جامعة سوهاج">
+<meta name="theme-color" content="#0f172a">
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- MathJax -->
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: {'[+]': ['ams', 'noerrors', 'noundefined']},
+    macros: {
+      Z: "{\\mathbb{Z}}",
+      Q: "{\\mathbb{Q}}",
+      R: "{\\mathbb{R}}",
+      C: "{\\mathbb{C}}",
+      N: "{\\mathbb{N}}"
+    }
+  },
+  chtml: { mtextInheritFont: true },
+  options: { enableMenu: false, ignoreHtmlClass: 'no-math' },
+  startup: {
+    pageReady: () => MathJax.startup.defaultPageReady()
+  }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.min.js"></script>
+<!-- PWA Manifest -->
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjogItis2YXZh9mI2LHZiiDYt9mI2LHZiiDYqNin2YTYqNipINi02LHZg9mK2KnYjCDYs9mK2KfZhSIsICJzaG9ydF9uYW1lIjogItmK2KfZhSDYp9mE2KjYqSIsICJzdGFydF91cmwiOiAiLiIsICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLCAiYmFja2dyb3VuZF9jb2xvciI6ICIjMGYxNzJhIiwgInRoZW1lX2NvbG9yIjogIiMwZjE3MmEifQ==">
+<style>
+/* ========== CSS VARIABLES ========== */
+:root {
+  --bg-primary: #0b1120;
+  --bg-secondary: #0f172a;
+  --bg-card: #1e293b;
+  --bg-hover: #334155;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #818cf8;
+  --accent-success: #34d399;
+  --accent-warning: #fbbf24;
+  --accent-danger: #f87171;
+  --border: #334155;
+  --sidebar-width: 300px;
+  --header-height: 60px;
+  --transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  --radius: 12px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.8;
+  overflow-x: hidden;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ========== CUSTOM SCROLLBAR ========== */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ========== LAYOUT ========== */
+.app-container { display: flex; min-height: 100vh; }
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border);
+  height: 100vh;
+  position: fixed;
+  right: 0;
+  top: 0;
+  overflow-y: auto;
+  z-index: 1000;
+  transition: var(--transition);
+  padding: 1rem;
+}
+.sidebar.collapsed { transform: translateX(100%); }
+
+.sidebar-backdrop { will-change: opacity; }
+
+.sidebar-header {
+  text-align: center;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+.sidebar-header h1 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.sidebar-header p { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+.progress-container {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-secondary);
+}
+.progress-bar {
+  height: 8px;
+  background: var(--bg-hover);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+.nav-section { margin-bottom: 0.5rem; }
+.nav-section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 0.5rem 0.75rem;
+}
+.nav-link {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: var(--transition);
+  margin: 2px 0;
+  position: relative;
+}
+.nav-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-link.active { background: rgba(56,189,248,0.15); color: var(--accent-primary); font-weight: 600; }
+.nav-link .check-icon {
+  position: absolute;
+  left: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent-success);
+  opacity: 0;
+  font-size: 0.8rem;
+}
+.nav-link.completed .check-icon { opacity: 1; }
+.nav-link.completed { padding-left: 1.8rem; }
+
+/* Sub-nav */
+.sub-nav { padding-right: 1rem; display: none; }
+.sub-nav.expanded { display: block; }
+.sub-nav .nav-link { font-size: 0.8rem; padding: 0.4rem 0.6rem; }
+
+/* Toggle sub-nav arrow */
+.nav-toggle { display: inline-flex; align-items: center; width: 100%; }
+.nav-toggle::before {
+  content: '\25C0';
+  font-size: 0.6rem;
+  margin-left: 0.5rem;
+  transition: transform 0.2s;
+  display: inline-block;
+}
+.nav-toggle.expanded::before { transform: rotate(-90deg); }
+
+/* ========== MAIN CONTENT ========== */
+.main-content {
+  flex: 1;
+  margin-right: var(--sidebar-width);
+  min-height: 100vh;
+  transition: var(--transition);
+}
+.main-content.full { margin-right: 0; }
+
+/* ========== HEADER ========== */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(15,23,42,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-right { display: flex; align-items: center; gap: 1rem; }
+.menu-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: none;
+  transition: var(--transition);
+}
+.menu-btn:hover { background: var(--bg-hover); }
+.page-title { font-size: 1rem; font-weight: 700; color: var(--accent-primary); }
+
+.header-actions { display: flex; gap: 0.5rem; }
+.header-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.8rem;
+  transition: var(--transition);
+}
+.header-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* ========== CONTENT AREA ========== */
+.content-area { padding: 2rem; max-width: 900px; margin: 0 auto; }
+
+/* ========== SECTIONS ========== */
+.section { display: none; animation: fadeIn 0.3s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ========== CARDS ========== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  transition: var(--transition);
+}
+.card:hover { border-color: var(--accent-primary); }
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ========== DEFINITION BOX ========== */
+.definition-box {
+  background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(129,140,248,0.1));
+  border-right: 4px solid var(--accent-primary);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 1rem 0;
+  position: relative;
+}
+.definition-box::before {
+  content: 'تعريف';
+  position: absolute;
+  top: -10px;
+  right: 1rem;
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ========== EXAMPLE BOX ========== */
+.example-box {
+  background: linear-gradient(135deg, rgba(52,211,153,0.08), rgba(52,211,153,0.03));
+  border-right: 4px solid var(--accent-success);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 1rem 0;
+  position: relative;
+}
+.example-box::before {
+  content: 'مثال';
+  position: absolute;
+  top: -10px;
+  right: 1rem;
+  background: var(--accent-success);
+  color: var(--bg-primary);
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ========== SOLUTION BOX ========== */
+.solution-box {
+  background: rgba(251,191,36,0.08);
+  border-right: 4px solid var(--accent-warning);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 0.5rem 0 1rem;
+  position: relative;
+}
+.solution-box::before {
+  content: 'الحل';
+  position: absolute;
+  top: -10px;
+  right: 1rem;
+  background: var(--accent-warning);
+  color: var(--bg-primary);
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ========== THEOREM BOX ========== */
+.theorem-box {
+  background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(139,92,246,0.05));
+  border-right: 4px solid #8b5cf6;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 1rem 0;
+  position: relative;
+}
+.theorem-box::before {
+  content: 'نظرية';
+  position: absolute;
+  top: -10px;
+  right: 1rem;
+  background: #8b5cf6;
+  color: white;
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ========== PROOF BOX ========== */
+.proof-box {
+  background: rgba(248,113,113,0.08);
+  border-right: 4px solid var(--accent-danger);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 0.5rem 0 1rem;
+  position: relative;
+}
+.proof-box::before {
+  content: 'البرهان';
+  position: absolute;
+  top: -10px;
+  right: 1rem;
+  background: var(--accent-danger);
+  color: white;
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ========== EXERCISE BOX ========== */
+.exercise-box {
+  background: rgba(251,191,36,0.05);
+  border: 2px dashed var(--accent-warning);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+.exercise-title { color: var(--accent-warning); font-weight: 700; margin-bottom: 0.5rem; }
+
+/* ========== UNDERSTOOD BUTTON ========== */
+.understood-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, var(--accent-success), #10b981);
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  transition: var(--transition);
+}
+.understood-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(52,211,153,0.4); }
+.understood-btn.understood { background: var(--bg-hover); cursor: default; transform: none; box-shadow: none; }
+.understood-btn.understood::after { content: '\2713'; margin-right: 0.3rem; color: var(--accent-success); font-weight: 700; }
+
+/* ========== HEADINGS ========== */
+h2.section-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border);
+}
+h3 { font-size: 1.2rem; font-weight: 700; color: var(--accent-secondary); margin: 1.5rem 0 0.75rem; }
+h4 { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 1rem 0 0.5rem; }
+
+/* ========== TEXT ========== */
+p { margin-bottom: 0.75rem; color: var(--text-secondary); line-height: 1.9; }
+.text-primary { color: var(--text-primary); }
+.text-accent { color: var(--accent-primary); font-weight: 600; }
+
+/* ========== TABLES ========== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+th, td { padding: 0.75rem; text-align: center; border: 1px solid var(--border); }
+th { background: var(--bg-hover); color: var(--accent-primary); font-weight: 600; }
+tr:hover td { background: rgba(56,189,248,0.05); }
+
+/* ========== EXAM STYLES ========== */
+.exam-container { max-width: 800px; margin: 0 auto; }
+.exam-header {
+  text-align: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(129,140,248,0.1));
+  border-radius: var(--radius);
+  margin-bottom: 2rem;
+  border: 1px solid var(--border);
+}
+.exam-header h3 { margin: 0; color: var(--accent-primary); font-size: 1.3rem; }
+.exam-header p { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--text-muted); }
+
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  transition: var(--transition);
+}
+@media (hover: hover) { .question-card:hover { border-color: var(--accent-primary); } }
+
+.question-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-left: 0.75rem;
+  color: white;
+}
+.question-text { font-weight: 600; margin-bottom: 1rem; color: var(--text-primary); }
+
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.option-btn {
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  color: var(--text-secondary);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.9rem;
+  text-align: right;
+  transition: var(--transition);
+  position: relative;
+}
+.option-btn:hover:not(.disabled) { border-color: var(--accent-primary); color: var(--text-primary); }
+.option-btn.correct { border-color: var(--accent-success); background: rgba(52,211,153,0.15); color: var(--accent-success); }
+.option-btn.wrong { border-color: var(--accent-danger); background: rgba(248,113,113,0.15); color: var(--accent-danger); }
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+
+.feedback-box {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  display: none;
+  animation: slideDown 0.3s ease;
+}
+@keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 500px; } }
+
+.feedback-correct {
+  background: rgba(52,211,153,0.1);
+  border-right: 4px solid var(--accent-success);
+  color: #a7f3d0;
+}
+.feedback-wrong {
+  background: rgba(248,113,113,0.1);
+  border-right: 4px solid var(--accent-danger);
+  color: #fecaca;
+}
+
+/* True/False question style */
+.tf-options { display: flex; gap: 1rem; flex-wrap: wrap; }
+.tf-btn {
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  color: var(--text-secondary);
+  padding: 0.5rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+.tf-btn:hover:not(.disabled) { border-color: var(--accent-primary); }
+.tf-btn.correct { border-color: var(--accent-success); background: rgba(52,211,153,0.15); color: var(--accent-success); }
+.tf-btn.wrong { border-color: var(--accent-danger); background: rgba(248,113,113,0.15); color: var(--accent-danger); }
+
+/* Essay questions */
+.essay-card {
+  background: var(--bg-card);
+  border: 2px solid var(--accent-secondary);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.essay-question { font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem; }
+.essay-hint {
+  background: rgba(129,140,248,0.1);
+  border-radius: 8px;
+  padding: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.essay-hint:hover { background: rgba(129,140,248,0.2); }
+.essay-hint.hidden { display: none; }
+
+/* ========== CERTIFICATE ========== */
+.certificate-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.certificate-overlay.active { display: flex; animation: certFadeIn 0.6s ease; }
+@keyframes certFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.certificate-card {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border: 3px solid transparent;
+  border-image: linear-gradient(135deg, #38bdf8, #818cf8, #34d399) 1;
+  border-radius: var(--radius);
+  padding: 3rem;
+  max-width: 700px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  animation: certSlide 0.8s ease;
+}
+@keyframes certSlide { from { transform: scale(0.8) translateY(30px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+.cert-ribbon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+.cert-title {
+  font-size: 2rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-success));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+}
+.cert-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; }
+.cert-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  margin: 1rem 0;
+  padding: 0.5rem 2rem;
+  border-bottom: 2px solid var(--accent-primary);
+  display: inline-block;
+}
+.cert-name-input {
+  display: block;
+  margin: 0.5rem auto 0;
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  color: var(--text-primary);
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 1rem;
+  text-align: center;
+  width: 80%;
+  max-width: 350px;
+  transition: border-color 0.2s;
+}
+.cert-name-input:focus { outline: none; border-color: var(--accent-primary); }
+.cert-name-input::placeholder { color: var(--text-muted); }
+.cert-details { color: var(--text-secondary); font-size: 0.85rem; margin-top: 1.5rem; }
+.cert-close, .cert-print {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 0.6rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  margin: 0.3rem;
+  transition: var(--transition);
+}
+.cert-close:hover, .cert-print:hover { background: var(--bg-hover); }
+.cert-print { background: var(--accent-primary); color: var(--bg-primary); border: none; }
+.cert-print:hover { background: #7dd3fc; }
+
+/* ========== INSTALL PROMPT ========== */
+.install-prompt {
+  position: fixed;
+  bottom: 2rem;
+  left: 2rem;
+  right: calc(var(--sidebar-width) + 2rem);
+  background: var(--bg-card);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  z-index: 999;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.5s ease;
+}
+@keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.install-prompt.active { display: flex; }
+.install-text { font-size: 0.85rem; color: var(--text-secondary); }
+.install-text strong { color: var(--accent-primary); }
+.install-btn {
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+.install-btn:hover { background: #7dd3fc; }
+.install-dismiss {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 0.2rem;
+  transition: var(--transition);
+}
+.install-dismiss:hover { color: var(--text-primary); }
+
+/* ========== FOOTER ========== */
+.site-footer {
+  text-align: center;
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+}
+.footer-text { font-size: 0.7rem; color: var(--text-muted); transition: var(--transition); cursor: default; }
+.footer-text:hover { color: var(--accent-primary); }
+.footer-text .vodafone { opacity: 0.3; font-size: 0.6rem; transition: var(--transition); }
+.footer-text:hover .vodafone { opacity: 1; color: var(--accent-danger); font-size: 0.75rem; font-weight: 600; }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+  .sidebar { width: 280px; transform: translateX(100%); }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .main-content { margin-right: 0; }
+  .menu-btn { display: block; }
+  .install-prompt { right: 1rem; left: 1rem; bottom: 1rem; flex-direction: column; text-align: center; }
+  .options-grid { grid-template-columns: 1fr; }
+  .content-area { padding: 1rem; }
+  .certificate-card { padding: 1.5rem; }
+  .cert-title { font-size: 1.4rem; }
+  .card { transition: none; }
+  .nav-link { transition: none; }
+  .understood-btn { transition: none; }
+  .option-btn { transition: none; }
+  .section { animation-duration: 0.15s; }
+  .progress-fill { transition-duration: 0.2s; }
+  .tf-options { flex-direction: column; gap: 0.5rem; }
+  .tf-btn { width: 100%; text-align: center; }
+  .exam-header { padding: 1rem; }
+  .exam-header h3 { font-size: 1rem; }
+  h2.section-title { font-size: 1.2rem; }
+  .home-grid { grid-template-columns: 1fr !important; }
+  .definition-box, .example-box, .theorem-box, .proof-box, .solution-box { padding: 1rem; font-size: 0.9rem; }
+  .question-text { font-size: 0.9rem; }
+  .option-btn { font-size: 0.8rem; padding: 0.6rem; }
+  .top-header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .essay-card { padding: 1rem; }
+  table { font-size: 0.75rem; }
+  th, td { padding: 0.4rem 0.3rem; }
+  ul, ol { padding-right: 0.8rem !important; }
+  mjx-container { font-size: 0.9em !important; }
+}
+
+/* Auto scroll tables on mobile */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1rem 0; }
+.table-wrap table { margin: 0; min-width: 280px; }
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .section { animation: none; }
+}
+
+/* ========== PRINT STYLES ========== */
+@media print {
+  body { background: white !important; color: black !important; margin: 0; padding: 0; }
+  .sidebar, .top-header, .install-prompt, .understood-btn, .site-footer, .cert-close, .cert-name-input, .menu-btn, .header-actions { display: none !important; }
+  .main-content { margin-right: 0 !important; }
+  .certificate-overlay { position: fixed !important; inset: 0 !important; display: flex !important; background: white !important; z-index: 99999 !important; }
+  .certificate-card { border: 3px solid #1e293b !important; box-shadow: none !important; max-width: 100% !important; background: white !important; }
+  .cert-ribbon { font-size: 3rem !important; }
+  .cert-title { font-size: 1.8rem !important; -webkit-text-fill-color: #1e293b !important; color: #1e293b !important; background: none !important; }
+  .cert-subtitle { color: #666 !important; }
+  .cert-name { color: #0f172a !important; border-bottom-color: #0f172a !important; }
+  .cert-details { color: #666 !important; }
+  .cert-print, .cert-close { display: none !important; }
+  #certDate { color: #333 !important; }
+  @page { margin: 0.5in; size: auto; }
+}
+
+/* ========== MATH STYLING ========== */
+mjx-container { direction: ltr; display: inline-block; vertical-align: middle; }
+mjx-container[display="true"] { display: block !important; overflow-x: auto; margin: 0.5rem 0; text-align: center; }
+.definition-box mjx-container, .example-box mjx-container, .theorem-box mjx-container { font-size: 1.05em; }
+@media (max-width: 768px) {
+  mjx-container { font-size: 0.82em !important; }
+  .section, .card, .definition-box, .example-box, .theorem-box, .proof-box, .solution-box, .exercise-box, .question-card, .essay-card { overflow-wrap: break-word; word-break: break-word; }
+  .content-area { max-width: 100%; }
+}
+
+/* ========== UTILITIES ========== */
+.text-center { text-align: center; }
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.hidden { display: none !important; }
+
+/* Badge */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 0 0.2rem;
+}
+.badge-blue { background: rgba(56,189,248,0.2); color: var(--accent-primary); }
+.badge-green { background: rgba(52,211,153,0.2); color: var(--accent-success); }
+.badge-purple { background: rgba(139,92,246,0.2); color: #a78bfa; }
+
+/* Backdrop */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+  display: none;
+}
+.sidebar-backdrop.active { display: block; }
+
+/* Celebration particles */
+.particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 10001;
+  animation: particleFloat 2s ease-out forwards;
+}
+@keyframes particleFloat {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-200px) scale(0); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+<!-- ========== SIDEBAR ========== -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h1>\(\mathbb{G}\) نظرية الزمر</h1>
+    <p>Group Theory - Sohag University</p>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-label">
+      <span>تقدمك</span>
+      <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">الرئيسية</div>
+    <a class="nav-link active" data-section="home" onclick="showSection('home')">
+      <span class="check-icon">\(✓\)</span> الصفحة الرئيسية
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">الجزء الأول</div>
+    <div class="nav-section-title">\(\oint\) مقدمة في نظرية المجموعات</div>
+    <a class="nav-link" data-section="ch1" onclick="showSection('ch1')">
+      <span class="check-icon">\(\checkmark\)</span> المجموعات والعمليات
+    </a>
+    <a class="nav-link" data-section="ch2" onclick="showSection('ch2')">
+      <span class="check-icon">\(\checkmark\)</span> العلاقات والمساقط
+    </a>
+    <a class="nav-link" data-section="ch3" onclick="showSection('ch3')">
+      <span class="check-icon">\(\checkmark\)</span> العمليات الثنائية
+    </a>
+
+    <div class="nav-section-title mt-1">\(\mathbb{Z}_n\) الزمر</div>
+    <a class="nav-link" data-section="ch4" onclick="showSection('ch4')">
+      <span class="check-icon">\(\checkmark\)</span> مفهوم الزمرة
+    </a>
+    <a class="nav-link" data-section="ch5" onclick="showSection('ch5')">
+      <span class="check-icon">\(\checkmark\)</span> أمثلة وتدريبات
+    </a>
+    <a class="nav-link" data-section="ch6" onclick="showSection('ch6')">
+      <span class="check-icon">\(\checkmark\)</span> عناصر الزمرة
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">الجزء الثاني</div>
+    <div class="nav-section-title">\(\sum\) أنواع الزمر</div>
+    <a class="nav-link" data-section="ch7" onclick="showSection('ch7')">
+      <span class="check-icon">\(\checkmark\)</span> الزمر التبديلية
+    </a>
+    <a class="nav-link" data-section="ch8" onclick="showSection('ch8')">
+      <span class="check-icon">\(\checkmark\)</span> الأعداد الصحيحة modulo
+    </a>
+    <a class="nav-link" data-section="ch9" onclick="showSection('ch9')">
+      <span class="check-icon">\(\checkmark\)</span> الزمر الدورية
+    </a>
+    <a class="nav-link" data-section="ch10" onclick="showSection('ch10')">
+      <span class="check-icon">\(\checkmark\)</span> الزمر الجزئية الناظمة
+    </a>
+    <a class="nav-link" data-section="ch11" onclick="showSection('ch11')">
+      <span class="check-icon">\(\checkmark\)</span> Cosets و Lagrange
+    </a>
+    <a class="nav-link" data-section="ch12" onclick="showSection('ch12')">
+      <span class="check-icon">\(\checkmark\)</span> زمرة القسمة
+    </a>
+    <a class="nav-link" data-section="ch13" onclick="showSection('ch13')">
+      <span class="check-icon">\(\checkmark\)</span> التشاكل والتماثل
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">\(\theta\) الامتحانات</div>
+    <a class="nav-link" data-section="exam1" onclick="showSection('exam1')">
+      <span class="check-icon">\(\checkmark\)</span> امتحان 2023-2024
+    </a>
+    <a class="nav-link" data-section="exam2" onclick="showSection('exam2')">
+      <span class="check-icon">\(\checkmark\)</span> امتحان 2024-2025 (1)
+    </a>
+    <a class="nav-link" data-section="exam3" onclick="showSection('exam3')">
+      <span class="check-icon">\(\checkmark\)</span> امتحان 2024-2025 (2)
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">\(\star\) أخرى</div>
+    <a class="nav-link" data-section="formula" onclick="showSection('formula')">
+      <span class="check-icon">\(\checkmark\)</span> ملخص القوانين
+    </a>
+  </div>
+</nav>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<main class="main-content" id="mainContent">
+
+  <!-- Header -->
+  <header class="top-header">
+    <div class="header-right">
+      <button class="menu-btn" id="menuBtn" onclick="toggleSidebar()">\(\equiv\)</button>
+      <span class="page-title" id="pageTitle">نظرية الزمر - Group Theory</span>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" onclick="resetProgress()">إعادة التقدم</button>
+      <button class="header-btn" onclick="showSection('formula')">القوانين</button>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <div class="content-area" id="contentArea">
+
+<!-- ========== HOME SECTION ========== -->
+<section class="section active" id="home">
+  <div class="text-center" style="padding: 3rem 0;">
+    <div style="font-size: 5rem; margin-bottom: 1rem;">\(\mathbb{G}\)</div>
+    <h2 style="font-size: 2rem; font-weight: 900;">نظرية الزمر</h2>
+    <p style="font-size: 1.1rem; color: var(--text-muted); margin-top: 0.5rem;">Group Theory - جامعة سوهاج</p>
+    <p style="color: var(--text-secondary); margin-top: 1rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+      تطبيق تفاعلي شامل لمادة نظرية الزمر، يشمل جميع التعريفات والنظريات والأمثلة والتدريبات مع الحلول الكاملة، بالإضافة إلى امتحانات سابقة مصححة تفاعلياً.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📚 محتوى المقرر</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div>
+        <h4>الجزء الأول</h4>
+        <ul style="color: var(--text-secondary); font-size: 0.9rem; list-style: none; padding: 0;">
+          <li>\(✓\) مقدمة في نظرية المجموعات</li>
+          <li>\(✓\) العلاقات والمساقط</li>
+          <li>\(✓\) العمليات الثنائية</li>
+          <li>\(✓\) مفهوم الزمرة</li>
+          <li>\(✓\) أمثلة وتدريبات</li>
+          <li>\(✓\) عناصر الزمرة</li>
+        </ul>
+      </div>
+      <div>
+        <h4>الجزء الثاني</h4>
+        <ul style="color: var(--text-secondary); font-size: 0.9rem; list-style: none; padding: 0;">
+          <li>\(✓\) الزمر التبديلية</li>
+          <li>\(✓\) الأعداد الصحيحة modulo</li>
+          <li>\(✓\) الزمر الدورية</li>
+          <li>\(✓\) الزمر الجزئية الناظمة</li>
+          <li>\(✓\) Cosets ومبرهنة Lagrange</li>
+          <li>\(✓\) زمرة القسمة</li>
+          <li>\(✓\) التشاكل والتماثل</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📝 امتحانات سابقة</div>
+    <p>ثلاثة امتحانات نهائية من جامعة سوهاج مع تصحيح فوري وتفاعلي لكل سؤال:</p>
+    <ul style="color: var(--text-secondary); margin-top: 0.5rem; list-style: none; padding: 0;">
+      <li>\(→\) امتحان نهاية الفصل الدراسي الثاني 2023-2024</li>
+      <li>\(→\) امتحان نهاية الفصل الدراسي الثاني 2024-2025 (الأحد 2025/9/14)</li>
+      <li>\(→\) امتحان نهاية الفصل الدراسي الثاني 2024-2025 (السبت 2025/5/31)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 كيف تستخدم التطبيق</div>
+    <ol style="color: var(--text-secondary); padding-right: 1.2rem;">
+      <li>تصفح المحتوى من القائمة الجانبية</li>
+      <li>اقرأ التعريفات والنظريات بتمعن</li>
+      <li>اضغط على <strong>"فهمت هذا الجزء"</strong> بعد كل قسم لتحديث تقدمك</li>
+      <li>اختر <strong>امتحان سابق</strong> واختبر معلوماتك</li>
+      <li>وصل إلى <strong>90%</strong> تحصل على شهادة إتمام!</li>
+    </ol>
+  </div>
+
+  <div style="text-align: center; margin: 2rem 0;">
+    <button class="understood-btn" onclick="showSection('ch1')" style="font-size: 1rem; padding: 0.8rem 2rem;">
+      ابدأ الرحلة \(→\)
+    </button>
+  </div>
+
+  <div class="understood-section" data-id="home_intro">
+    <button class="understood-btn" onclick="markUnderstood(this, 'home_intro')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 1: SETS ========== -->
+<section class="section" id="ch1">
+  <h2 class="section-title">المجموعات والعمليات عليها</h2>
+
+  <div class="definition-box">
+    <strong>المجموعة (Set):</strong> هي تجمع لعناصر محددة ومتباينة. نرمز للمجموعات بالحروف الكبيرة \(A, B, C, ...\) والعناصر بالحروف الصغيرة. نكتب \(x \in A\) للدلالة على أن \(x\) عنصر في \(A\).
+  </div>
+
+  <div class="card">
+    <div class="card-title">أنواع المجموعات</div>
+    <ul style="color: var(--text-secondary); list-style: none; padding: 0;">
+      <li>\(\bullet\) <strong>المجموعة الخالية:</strong> \(\emptyset = \{\}\) - لا تحتوي على أي عنصر</li>
+      <li>\(\bullet\) <strong>المجموعة الجزئية:</strong> \(A \subseteq B\) إذا كان كل عنصر في \(A\) ينتمي لـ \(B\)</li>
+      <li>\(\bullet\) <strong>المجموعة الكلية \(U\):</strong> تحتوي على جميع العناصر في سياق المسألة</li>
+      <li>\(\bullet\) <strong>مجموعة القوى:</strong> \(P(A) = \{X : X \subseteq A\}\) - مجموعة كل المجموعات الجزئية</li>
+    </ul>
+    <p>عدد عناصر مجموعة القوى: إذا كان \(|A| = n\)، فإن \(|P(A)| = 2^n\).</p>
+  </div>
+
+  <h3>العمليات على المجموعات</h3>
+
+  <div class="card">
+    <div class="card-title">العمليات الأساسية</div>
+    <table>
+      <tr><th>العملية</th><th>الرمز</th><th>التعريف</th></tr>
+      <tr><td>الاتحاد</td><td>\(A \cup B\)</td><td>\(\{x : x \in A \lor x \in B\}\)</td></tr>
+      <tr><td>التقاطع</td><td>\(A \cap B\)</td><td>\(\{x : x \in A \land x \in B\}\)</td></tr>
+      <tr><td>الفرق</td><td>\(A - B\)</td><td>\(\{x : x \in A \land x \notin B\}\)</td></tr>
+      <tr><td>الفرق التماثلي</td><td>\(A \Delta B\)</td><td>\((A-B) \cup (B-A)\)</td></tr>
+      <tr><td>المتممة</td><td>\(A'\) أو \(A^c\)</td><td>\(\{x \in U : x \notin A\}\)</td></tr>
+    </table>
+  </div>
+
+  <div class="theorem-box">
+    <strong>خواص العمليات:</strong><br>
+    \(A \cup A = A\)، \((A \cup B) \cup C = A \cup (B \cup C)\) (التجميعية)<br>
+    \(A \cup B = B \cup A\)، \(A \cap B = B \cap A\) (الإبدالية)<br>
+    \(A \cup (B \cap C) = (A \cup B) \cap (A \cup C)\) (التوزيعية)
+  </div>
+
+  <div class="card">
+    <div class="card-title">الجزء التعسفي والضرب الديكارتي</div>
+    <p><strong>التجزئة (Partition):</strong> مجموعة من المجموعات الجزئية \(\{A_i\}_{i \in I}\) تسمى تجزئة لـ \(X\) إذا:</p>
+    <p>(1) \(A_i \cap A_j = \emptyset\) للكل \(\forall i \neq j\)</p>
+    <p>(2) \(\bigcup_{i \in I} A_i = X\)</p>
+    <p><strong>الضرب الديكارتي:</strong> \(A \times B = \{(a,b) : a \in A, b \in B\}\)</p>
+    <p>إذا كان \(|A| = m\) و \(|B| = n\)، فإن \(|A \times B| = m \cdot n\).</p>
+  </div>
+
+  <div class="understood-section" data-id="ch1_sets">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch1_sets')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 2: RELATIONS & MAPPINGS ========== -->
+<section class="section" id="ch2">
+  <h2 class="section-title">العلاقات والمساقط</h2>
+
+  <h3>العلاقات (Relations)</h3>
+
+  <div class="definition-box">
+    <strong>تعريف (1.1.1):</strong> العلاقة \(R\) من المجموعة \(A\) إلى المجموعة \(B\) هي مجموعة جزئية من \(A \times B\). نكتب \((a,b) \in R\) أو \(aRb\).<br><br>
+    إذا كان \(A = B\)، فنقول إن \(R\) علاقة على \(A\).
+  </div>
+
+  <div class="definition-box">
+    <strong>علاقة التكافؤ (Equivalence Relation):</strong> علاقة \(R\) على \(A\) تسمى علاقة تكافؤ إذا حققت:
+    <ul style="list-style: none; padding: 0;">
+      <li>\(✓\) <strong>الانعكاسية:</strong> \(aRa\) للكل \(a \in A\)</li>
+      <li>\(✓\) <strong>التماثلية:</strong> \(aRb \Rightarrow bRa\)</li>
+      <li>\(✓\) <strong>الترانزيتيفية:</strong> \(aRb \land bRc \Rightarrow aRc\)</li>
+    </ul>
+    نرمز لعلاقة التكافؤ بـ \(\sim\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>صنف التكافؤ:</strong> إذا كانت \(\sim\) علاقة تكافؤ على \(A\) و \(x \in A\)، فإن صنف التكافؤ هو:
+    $$[x] = \{y \in A : y \sim x\}$$
+    مجموعة أصناف التكافؤ تُرمز بـ \(A/\sim\) وتسمى <strong>مجموعة القسمة</strong> (Quotient Set).
+  </div>
+
+  <h3>المساقط (Mappings)</h3>
+
+  <div class="definition-box">
+    <strong>تعريف (2.1.1):</strong> المسقط (الدالة) \(f\) من \(A\) إلى \(B\) (نكتب \(f: A \to B\)) هو علاقة حيث كل عنصر في \(A\) يرتبط بعنصر <strong>واحد فقط</strong> في \(B\).<br><br>
+    نسمي \(A\) <strong>المجال</strong> (Domain) و \(B\) <strong>المساحة المقابلة</strong> (Co-domain).<br>
+    <strong>المدى:</strong> \(f(A) = \{f(x) : x \in A\} \subseteq B\).
+  </div>
+
+  <div class="card">
+    <div class="card-title">أنواع المساقط</div>
+    <table>
+      <tr><th>النوع</th><th>التعريف</th><th>الصيغة الرياضية</th></tr>
+      <tr><td>مسقط شامل (Surjective)</td><td>كل عنصر في \(B\) له صورة في \(A\)</td><td>\(\forall y \in B, \exists x \in A: f(x)=y\)</td></tr>
+      <tr><td>مسقط واحد لواحد (Injective)</td><td>عناصر مختلفة لها صور مختلفة</td><td>\(f(x_1)=f(x_2) \Rightarrow x_1=x_2\)</td></tr>
+      <tr><td>مسقط تقابل (Bijective)</td><td>شامل + واحد لواحد</td><td>له معكوس</td></tr>
+    </table>
+  </div>
+
+  <div class="theorem-box">
+    <strong>تركيب المساقط:</strong> إذا كان \(f: A \to B\) و \(g: B \to D\)، فإن تركيبهما \(g \circ f: A \to D\) حيث:
+    $$(g \circ f)(x) = g(f(x)) \quad \forall x \in A$$
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> ليكن \(f: \Z \to \Z\) حيث \(f(x) = 2x\). فإن \(f\) <strong>مسقط واحد لواحد</strong> لكنه <strong>ليس شاملاً</strong> لأن الأعداد الفردية ليس لها أصل.
+  </div>
+
+  <div class="understood-section" data-id="ch2_relations">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch2_relations')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 3: BINARY OPERATIONS ========== -->
+<section class="section" id="ch3">
+  <h2 class="section-title">العمليات الثنائية</h2>
+
+  <div class="definition-box">
+    <strong>تعريف (1.2.1):</strong> العملية الثنائية (Binary Operation) على مجموعة \(S\) غير خالية هي مسقط \(f: S \times S \to S\).<br><br>
+    نرمز للعملية الثنائية عادةً برموز مثل: \(+\)، \(\cdot\)، \(\ast\)، \(\circ\)، \(\oplus\)، \(\otimes\)، ...<br><br>
+    نسمي النظام \((S, \ast)\) <strong>نظاماً جبرياً</strong> (Algebraic Structure).
+  </div>
+
+  <h3>خواص العمليات الثنائية</h3>
+
+  <div class="card">
+    <div class="card-title">الخواص الأساسية</div>
+    <table>
+      <tr><th>الخاصية</th><th>التعريف</th></tr>
+      <tr><td>الإغلاق (Closure)</td><td>\(\forall a, b \in S \Rightarrow a \ast b \in S\)</td></tr>
+      <tr><td>التجميعية (Associative)</td><td>\(\forall a,b,c \in S: (a \ast b) \ast c = a \ast (b \ast c)\)</td></tr>
+      <tr><td>الإبدالية (Commutative)</td><td>\(\forall a,b \in S: a \ast b = b \ast a\)</td></tr>
+    </table>
+  </div>
+
+  <div class="definition-box">
+    <strong>العنصر المحايد (Identity Element):</strong> عنصر \(e \in S\) حيث:
+    $$\forall x \in S: x \ast e = e \ast x = x$$
+    <strong>ملاحظة:</strong> في العمليات المكتوبة بـ \(+\) يسمى العنصر المحايد <strong>العدد المحايد (أو الصفر)</strong> ويرمز له بـ \(0\). أما في العمليات المكتوبة بـ \(\cdot\) أو \(\ast\) فيسمى <strong>الواحد المحايد</strong> ويرمز له بـ \(1\) أو \(e\).
+  </div>
+
+  <div class="definition-box">
+    <strong>العنصر العكسي (Inverse Element):</strong> إذا كان \(e\) العنصر المحايد في \((S, \ast)\)، فإن العنصر \(x^{-1} \in S\) يسمى عكس \(x\) إذا:
+    $$x \ast x^{-1} = x^{-1} \ast x = e$$
+    في العملية المكتوبة بـ \(+\)، يُسمى العكس <strong>السالب</strong> ويُرمز بـ \(-x\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>تناسق العناصر:</strong> في نظام \((S, \ast)\) تجميعي، العنصر المحايد (إن وجد) <strong>فريد</strong>. وكذلك العنصر العكسي لكل عنصر (إن وجد) <strong>فريد</strong>.
+  </div>
+
+  <div class="proof-box">
+    لنثبت أن العنصر المحايد فريد. ليكن \(e_1, e_2\) عنصرين محايدين. إذن:
+    $$e_1 = e_1 \ast e_2 = e_2 \quad \text{(لأن } e_2 \text{ محايد)}$$
+    للعنصر العكسي: ليكن \(y_1, y_2\) عكسين للعنصر \(x\). إذن:
+    $$y_1 = y_1 \ast e = y_1 \ast (x \ast y_2) = (y_1 \ast x) \ast y_2 = e \ast y_2 = y_2$$
+  </div>
+
+  <h3>أمثلة على أنظمة جبرية</h3>
+
+  <div class="example-box">
+    <strong>مثال (1.2.1):</strong> النظم الجبرية التالية تجميعية وإبدالية ولها عناصر محايدة وعناصر عكسية:
+    $$(\Z, +), \quad (\Q, +), \quad (\R, +), \quad (\C, +)$$
+    $$(\Q^*, \cdot), \quad (\R^*, \cdot), \quad (\C^*, \cdot)$$
+    حيث \(\Z^* = \Z - \{0\}\) وهكذا.
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (2.2.1):</strong> النظام \((\Z, -)\) <strong>ليس</strong> نظاماً تجميعياً، فمثلاً:
+    $$2 - 5 = -3 \in \Z \text{ لكن } 2 - (3 - 5) = 2 - (-2) = 4 \neq (2-3)-5 = -6$$
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (3.2.1):</strong> العملية \(\ast\) على \(\Z\) حيث \(a \ast b = a + b - ab\).<br>
+    <strong>هل \((\Z, \ast)\) نظام تجميعي وإبدالي؟</strong><br>
+    <strong>الحل:</strong><br>
+    \(✓\) الإغلاق: \(a + b - ab \in \Z\) لكل \(a, b \in \Z\).<br>
+    \(✓\) الإبدالية: \(a \ast b = a + b - ab = b + a - ba = b \ast a\).<br>
+    \(✓\) التجميعية:
+    $$(a \ast b) \ast c = (a + b - ab) \ast c = (a+b-ab) + c - (a+b-ab)c$$
+    $$= a + b + c - ab - ac - bc + abc$$
+    وهو نفسه \(a \ast (b \ast c)\).<br>
+    \(✓\) العنصر المحايد: نبحث عن \(e\) حيث \(a \ast e = a\):
+    $$a + e - ae = a \Rightarrow e(1-a) = 0 \Rightarrow e = 0 \quad (\forall a \neq 1)$$
+    إذن العنصر المحايد هو \(0\).<br>
+    \(✓\) العنصر العكسي: للعنصر \(a\) نبحث عن \(a^{-1}\):
+    $$a \ast a^{-1} = 0 \Rightarrow a + a^{-1} - a \cdot a^{-1} = 0 \Rightarrow a^{-1}(1-a) = -a \Rightarrow a^{-1} = \frac{a}{a-1} \quad (a \neq 1)$$
+    إذن العنصر \(1\) ليس له عكس في \(\Z\) (إلا إذا كان \(a = 2\) فيعطي \(a^{-1} = 2\)).
+  </div>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب</div>
+    <p>أي من الأنظمة التالية تجميعية؟ وأيها إبدالي؟</p>
+    <p>(a) \((\Z, \ast)\) حيث \(a \ast b = a + b + 2\)</p>
+    <p>(b) \((\Z, \ast)\) حيث \(a \ast b = a^2 + b^2\)</p>
+    <p>(c) \((\Q^+, \ast)\) حيث \(a \ast b = \frac{ab}{3}\)</p>
+  </div>
+
+  <div class="solution-box">
+    <strong>الحل:</strong><br>
+    (a) <strong>تجميعي وإبدالي</strong> - العنصر المحايد \(e = -2\)، العكس \(a^{-1} = -a - 4\).<br>
+    (b) <strong>إبدالي لكنه ليس تجميعياً</strong> - \(1 \ast (2 \ast 3) = 1 \ast 13 = 170 \neq (1 \ast 2) \ast 3 = 5 \ast 3 = 34\).<br>
+    (c) <strong>تجميعي وإبدالي</strong> - العنصر المحايد \(e = 3\)، العكس \(a^{-1} = \frac{9}{a}\).
+  </div>
+
+  <div class="understood-section" data-id="ch3_binary">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch3_binary')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 4: GROUP DEFINITION ========== -->
+<section class="section" id="ch4">
+  <h2 class="section-title">مفهوم الزمرة</h2>
+
+  <div class="definition-box">
+    <strong>تعريف (1.1.2):</strong> الزمرة (Group) هي زوج مرتب \((G, \ast)\) حيث \(G\) مجموعة غير خالية و \(\ast\) عملية ثنائية على \(G\) تحقق الشروط التالية:
+    <ol style="margin-top: 0.5rem; padding-right: 1rem;">
+      <li><strong>الإغلاق:</strong> \(\forall a, b \in G \Rightarrow a \ast b \in G\)</li>
+      <li><strong>التجميعية:</strong> \(\forall a,b,c \in G: (a \ast b) \ast c = a \ast (b \ast c)\)</li>
+      <li><strong>وجود العنصر المحايد:</strong> \(\exists e \in G: \forall a \in G: a \ast e = e \ast a = a\)</li>
+      <li><strong>وجود العنصر العكسي:</strong> \(\forall a \in G, \exists a^{-1} \in G: a \ast a^{-1} = a^{-1} \ast a = e\)</li>
+    </ol>
+  </div>
+
+  <div class="theorem-box">
+    <strong>ملاحظات مهمة:</strong>
+    <ul style="list-style: none; padding: 0;">
+      <li>\(•\) إذا كانت العملية \(\ast\) إبدالية أيضاً (أي \(a \ast b = b \ast a\))، فإن الزمرة تسمى <strong>زمرة إبدالية</strong> (Abelian Group).</li>
+      <li>\(•\) إذا تحققت الخاصية 1 و 2 فقط، فإن \((G, \ast)\) يسمى <strong>نظاماً شبه زمرياً</strong> (Semi-group).</li>
+      <li>\(•\) إذا تحققت 1, 2, 3 فقط، فإن \((G, \ast)\) يسمى <strong>مونويد</strong> (Monoid).</li>
+    </ul>
+  </div>
+
+  <h3>أمثلة مهمة على الزمر</h3>
+
+  <div class="example-box">
+    <strong>مثال (1.1.2):</strong> \((\Z, +)\) هي <strong>زمرة إبدالية</strong>.<br>
+    \(✓\) الإغلاق: مجموع عددين صحيحين هو عدد صحيح.<br>
+    \(✓\) التجميعية: \(a + (b + c) = (a + b) + c\).<br>
+    \(✓\) العنصر المحايد: \(e = 0\) حيث \(a + 0 = a\).<br>
+    \(✓\) العنصر العكسي: \(-a\) حيث \(a + (-a) = 0\).<br>
+    \(✓\) الإبدالية: \(a + b = b + a\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (2.1.2):</strong> \((\Z_n, \oplus)\) - الأعداد الصحيحة modulo \(n\) مع جمع modulo \(n\).<br>
+    $$\Z_n = \{[0], [1], [2], ..., [n-1]\}$$
+    حيث \([a] \oplus [b] = [a + b \pmod n]\).<br>
+    هذه <strong>زمرة إبدالية</strong> من الرتبة \(n\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (3.1.2):</strong> \((\Q^*, \cdot)\) هي <strong>زمرة إبدالية</strong>.<br>
+    \(✓\) الإغلاق: حاصل ضرب عددين نسبيين غير صفريين هو عدد نسبي غير صفري.<br>
+    \(✓\) المحايد: \(e = 1\).<br>
+    \(✓\) العكس: \(a^{-1} = \frac{1}{a}\).<br>
+    \(✓\) إبدالية: \(ab = ba\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (4.1.2):</strong> \((\Z, \cdot)\) <strong>ليست زمرة</strong> لأن العنصر \(2\) مثلاً ليس له عكس في \(\Z\) (فـ \(\frac{1}{2} \notin \Z\)).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (5.1.2):</strong> \((\{1, -1, i, -i\}, \cdot)\) هي <strong>زمرة إبدالية</strong> من الرتبة 4 تحت ضرب الأعداد العقدية.<br>
+    جدول الضرب:
+    <table style="margin-top: 0.5rem;">
+      <tr><th>\(\cdot\)</th><th>\(1\)</th><th>\(-1\)</th><th>\(i\)</th><th>\(-i\)</th></tr>
+      <tr><th>\(1\)</th><td>\(1\)</td><td>\(-1\)</td><td>\(i\)</td><td>\(-i\)</td></tr>
+      <tr><th>\(-1\)</th><td>\(-1\)</td><td>\(1\)</td><td>\(-i\)</td><td>\(i\)</td></tr>
+      <tr><th>\(i\)</th><td>\(i\)</td><td>\(-i\)</td><td>\(-1\)</td><td>\(1\)</td></tr>
+      <tr><th>\(-i\)</th><td>\(-i\)</td><td>\(i\)</td><td>\(1\)</td><td>\(-1\)</td></tr>
+    </table>
+    العنصر المحايد هو \(1\)، والعناصر العكسية: \((-1)^{-1} = -1\)، \(i^{-1} = -i\)، \((-i)^{-1} = i\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (6.1.2):</strong> مجموعة الأعداد الصحيحة المربعة الكاملة:
+    $$G = \{1, -1, i, -i\}$$
+    هي زمرة إبدالية. محايدها \(1\) وعكس كل عنصر هو نفسه إلا \(i\) و \(-i\) حيث كل منهما عكس الآخر.
+  </div>
+
+  <div class="definition-box">
+    <strong>تعريف (2.1.2):</strong> <strong>الوحدة الحلقية \(n\) من الزمرة \(G\):</strong>
+    $$U(n) = \{a \in \{1, 2, ..., n-1\} : \gcd(a,n) = 1\}$$
+    مع عملية الضرب modulo \(n\). هذه <strong>زمرة إبدالية</strong> من الرتبة \(\phi(n)\) حيث \(\phi\) هي دالة أويلر.
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (7.1.2):</strong>
+    $$U(8) = \{1, 3, 5, 7\} \quad \text{مع } \otimes_8$$
+    <table style="margin-top: 0.5rem;">
+      <tr><th>\(\otimes_8\)</th><th>\(1\)</th><th>\(3\)</th><th>\(5\)</th><th>\(7\)</th></tr>
+      <tr><th>\(1\)</th><td>\(1\)</td><td>\(3\)</td><td>\(5\)</td><td>\(7\)</td></tr>
+      <tr><th>\(3\)</th><td>\(3\)</td><td>\(1\)</td><td>\(7\)</td><td>\(5\)</td></tr>
+      <tr><th>\(5\)</th><td>\(5\)</td><td>\(7\)</td><td>\(1\)</td><td>\(3\)</td></tr>
+      <tr><th>\(7\)</th><td>\(7\)</td><td>\(5\)</td><td>\(3\)</td><td>\(1\)</td></tr>
+    </table>
+    العنصر المحايد هو \(1\)، وكل عنصر هو عكس نفسه.
+  </div>
+
+  <div class="understood-section" data-id="ch4_group_def">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch4_group_def')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 5: MORE EXAMPLES ========== -->
+<section class="section" id="ch5">
+  <h2 class="section-title">أمثلة وتدريبات إضافية</h2>
+
+  <div class="example-box">
+    <strong>مثال (8.1.2):</strong> مجموعة المصفوفات القابلة للانعكاس \(n \times n\) على \(\R\) مع ضرب المصفوفات:<br>
+    $$GL_n(\R) = \{A \in M_n(\R) : \det(A) \neq 0\}$$
+    هذه <strong>زمرة غير إبدالية</strong> لـ \(n \geq 2\). المحايد هو \(I_n\) (مصفوفة الوحدة).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (9.1.2):</strong> مجموعة التباديل (Permutations) على \(n\) عنصر:
+    $$S_n = \{\sigma : \{1,2,...,n\} \to \{1,2,...,n\} \text{ تقابلية}\}$$
+    مع تركيب التباديل. الرتبة: \(|S_n| = n!\). هذه <strong>زمرة غير إبدالية</strong> لـ \(n \geq 3\).<br>
+    المحايد هو التباديل الثابت \(e\).<br><br>
+    للتباديل \(S_3\) تكون الرتبة \(3! = 6\):
+    $$S_3 = \{e, (12), (13), (23), (123), (132)\}$$
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (10.1.2):</strong> مجموعة دوران المثلث المتساوي الأضلاع في المستوى.<br>
+    الدورات: \(e\) (دورة \(0°\))، \(r\) (دورة \(120°\))، \(r^2\) (دورة \(240°\)).<br>
+    هذه <strong>زمرة إبدالية</strong> من الرتبة 3: \(\{e, r, r^2\}\) حيث \(r^3 = e\).
+  </div>
+
+  <h3>تدريبات شاملة</h3>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب 1</div>
+    <p>أكمل جدول ضرب الزمرة \((\Z_4, \otimes)\) وحدد العناصر العكسية.</p>
+  </div>
+  <div class="solution-box">
+    جدول الضرب modulo 4:
+    <table>
+      <tr><th>\(\otimes\)</th><th>\(0\)</th><th>\(1\)</th><th>\(2\)</th><th>\(3\)</th></tr>
+      <tr><th>\(0\)</th><td>\(0\)</td><td>\(0\)</td><td>\(0\)</td><td>\(0\)</td></tr>
+      <tr><th>\(1\)</th><td>\(0\)</td><td>\(1\)</td><td>\(2\)</td><td>\(3\)</td></tr>
+      <tr><th>\(2\)</th><td>\(0\)</td><td>\(2\)</td><td>\(0\)</td><td>\(2\)</td></tr>
+      <tr><th>\(3\)</th><td>\(0\)</td><td>\(3\)</td><td>\(2\)</td><td>\(1\)</td></tr>
+    </table>
+    العنصر المحايد هو \(1\). العناصر العكسية: \(1^{-1} = 1\)، \(3^{-1} = 3\). أما \(0\) و \(2\) فليس لهما عكس.<br>
+    إذن \((\Z_4, \otimes)\) <strong>ليست زمرة</strong> (بعض العناصر ليس لها عكس).
+  </div>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب 2</div>
+    <p>أكمل جدول ضرب الزمرة \((U(12), \otimes)\).</p>
+  </div>
+  <div class="solution-box">
+    $$U(12) = \{1, 5, 7, 11\}$$
+    <table>
+      <tr><th>\(\otimes\)</th><th>\(1\)</th><th>\(5\)</th><th>\(7\)</th><th>\(11\)</th></tr>
+      <tr><th>\(1\)</th><td>\(1\)</td><td>\(5\)</td><td>\(7\)</td><td>\(11\)</td></tr>
+      <tr><th>\(5\)</th><td>\(5\)</td><td>\(1\)</td><td>\(11\)</td><td>\(7\)</td></tr>
+      <tr><th>\(7\)</th><td>\(7\)</td><td>\(11\)</td><td>\(1\)</td><td>\(5\)</td></tr>
+      <tr><th>\(11\)</th><td>\(11\)</td><td>\(7\)</td><td>\(5\)</td><td>\(1\)</td></tr>
+    </table>
+    كل عنصر هو عكس نفسه. هذه <strong>زمرة إبدالية</strong> من الرتبة 4.
+  </div>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب 3</div>
+    <p>ثبت أن مجموعة الحركات الإحكامية (Isometries) للمستوى التي تحافظ على المثلث المتساوي الأضلاع تكون زمرة من الرتبة 6.</p>
+  </div>
+  <div class="solution-box">
+    هذه هي <strong>زمرة التماثل \(D_3\)</strong> (أو \(D_6\) في بعض الترميزات) التي تحتوي على:
+    <ul style="list-style: none; padding: 0;">
+      <li>\(•\) 3 دورات: \(e, r, r^2\) (بزوايا \(0°, 120°, 240°\))</li>
+      <li>\(•\) 3 انعكاسات: \(s_1, s_2, s_3\) (على محاور التماثل)</li>
+    </ul>
+    الرتبة = \(3 + 3 = 6\). هذه <strong>زمرة غير إبدالية</strong>.
+  </div>
+
+  <div class="understood-section" data-id="ch5_examples">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch5_examples')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 6: ELEMENTS OF GROUPS ========== -->
+<section class="section" id="ch6">
+  <h2 class="section-title">عناصر الزمرة</h2>
+
+  <div class="definition-box">
+    <strong>تعريف:</strong> <strong>رتبة الزمرة</strong> (Order of a Group) هي عدد عناصر الزمرة، ونرمز لها بـ \(|G|\).<br>
+    إذا كانت \(|G| = n\) (عدد محدود)، فإن \(G\) تسمى <strong>زمرة منتهية</strong> (Finite Group).<br>
+    وإذا كانت \(|G| = \infty\)، فإن \(G\) تسمى <strong>زمرة غير منتهية</strong>.
+  </div>
+
+  <h3>رتبة العنصر</h3>
+
+  <div class="definition-box">
+    <strong>تعريف:</strong> <strong>رتبة العنصر</strong> \(a \in G\) (Order of an Element) هي أصغر عدد صحيح موجب \(n\) حيث:
+    $$a^n = e$$
+    (أو بالجمع: \(na = 0\)). نرمز لها بـ \(|a|\) أو \(ord(a)\) أو \(O(a)\).<br>
+    إذا لم يوجد مثل هذا العدد، نقول إن رتبة \(a\) <strong>غير منتهية</strong>.
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> في \((\Z_6, \oplus)\):
+    <ul style="list-style: none; padding: 0;">
+      <li>\(•\) \(|0| = 1\) لأن \(1 \cdot 0 = 0\)</li>
+      <li>\(•\) \(|1| = 6\) لأن \(6 \cdot 1 = 0\) (وهو أصغر عدد موجب)</li>
+      <li>\(•\) \(|2| = 3\) لأن \(3 \cdot 2 = 6 \equiv 0 \pmod 6\)</li>
+      <li>\(•\) \(|3| = 2\) لأن \(2 \cdot 3 = 6 \equiv 0 \pmod 6\)</li>
+      <li>\(•\) \(|4| = 3\) لأن \(3 \cdot 4 = 12 \equiv 0 \pmod 6\)</li>
+      <li>\(•\) \(|5| = 6\) لأن \(6 \cdot 5 = 30 \equiv 0 \pmod 6\)</li>
+    </ul>
+  </div>
+
+  <div class="theorem-box">
+    <strong>مبرهنة:</strong> إذا كانت \(G\) زمرة منتهية و \(a \in G\)، فإن رتبة \(a\) <strong>تقسم</strong> رتبة الزمرة \(|G|\).<br>
+    (هذا ناتج مباشر من مبرهنة Lagrange).
+  </div>
+
+  <div class="definition-box">
+    <strong>تعريف:</strong> <strong>المولدات (Generators):</strong> العنصر \(g \in G\) يسمى مولداً للزمرة \(G\) إذا كان كل عنصر في \(G\) يمكن كتابته على صورة \(g^k\) لبعض \(k \in \Z\).<br><br>
+    الزمرة التي لها مولد تسمى <strong>زمرة دورية</strong> (Cyclic Group).<br>
+    نكتب: \(G = \langle g \rangle\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>خواص الزمرة الدورية:</strong>
+    <ul style="list-style: none; padding: 0;">
+      <li>\(•\) كل زمرة دورية هي <strong>إبدالية</strong>.</li>
+      <li>\(•\) إذا كانت \(G = \langle g \rangle\) من الرتبة \(n\)، فإن المولدات هي \(g^k\) حيث \(\gcd(k,n) = 1\).</li>
+      <li>\(•\) عدد المولدات = \(\phi(n)\) (دالة أويلر).</li>
+      <li>\(•\) كل زمرة من الرتبة الأولية \(p\) هي دورية (إبدالية).</li>
+    </ul>
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> \((\Z_8, \oplus)\) - مولداتها هي العناصر التي gcd\((k,8) = 1\):
+    $$\text{المولدات: } 1, 3, 5, 7$$
+    عدد المولدات = \(\phi(8) = 4\).<br>
+    أما العنصر \(2\) فرتبته 4، ومجموعة العناصر التي يولدها: \(\langle 2 \rangle = \{0, 2, 4, 6\}\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظريات أساسية عن الرتب:</strong><br>
+    (1) إذا كانت \(|a| = n\)، فإن \(a^k = e \Leftrightarrow n | k\).<br>
+    (2) إذا كانت \(|a| = n\)، فإن \(|a^k| = \frac{n}{\gcd(n,k)}\).<br>
+    (3) إذا كانت \(|a| = m\) و \(|b| = n\) و \(ab = ba\) و \(\gcd(m,n) = 1\)، فإن \(|ab| = mn\).
+  </div>
+
+  <div class="proof-box">
+    <strong>برهان (2):</strong> لنثبت أن \(|a^k| = \frac{n}{\gcd(n,k)}\).<br>
+    ليكن \(d = \gcd(n,k)\) و \(n = dm\) و \(k = dl\) حيث \(\gcd(m,l) = 1\).<br><br>
+    نريد إيجاد أصغر \(t\) حيث \((a^k)^t = e\)، أي \(a^{kt} = e\).<br>
+    هذا يتطلب \(n | kt\)، أي \(dm | dlt\)، أي \(m | lt\).<br>
+    بما أن \(\gcd(m,l) = 1\)، فإن \(m | t\).<br>
+    أصغر قيمة هي \(t = m = \frac{n}{d} = \frac{n}{\gcd(n,k)}\).
+  </div>
+
+  <div class="card">
+    <div class="card-title">جدول ملخص لرتب عناصر \((\Z_{12}, \oplus)\)</div>
+    <table>
+      <tr><th>العنصر</th><th>\(0\)</th><th>\(1\)</th><th>\(2\)</th><th>\(3\)</th><th>\(4\)</th><th>\(5\)</th><th>\(6\)</th><th>\(7\)</th><th>\(8\)</th><th>\(9\)</th><th>\(10\)</th><th>\(11\)</th></tr>
+      <tr><th>الرتبة</th><td>\(1\)</td><td>\(12\)</td><td>\(6\)</td><td>\(4\)</td><td>\(3\)</td><td>\(12\)</td><td>\(2\)</td><td>\(12\)</td><td>\(3\)</td><td>\(4\)</td><td>\(6\)</td><td>\(12\)</td></tr>
+    </table>
+    المولدات: \(1, 5, 7, 11\) (عددها \(\phi(12) = 4\)).
+  </div>
+
+  <div class="understood-section" data-id="ch6_elements">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch6_elements')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 7: ABELIAN GROUPS ========== -->
+<section class="section" id="ch7">
+  <h2 class="section-title">الزمر التبديلية</h2>
+
+  <div class="definition-box">
+    <strong>تعريف:</strong> الزمرة \((G, \ast)\) تسمى <strong>زمرة تبديلية (إبدالية)</strong> (Abelian Group) إذا:
+    $$\forall a, b \in G: \quad a \ast b = b \ast a$$
+    أي أن العملية \(\ast\) <strong>إبدالية</strong>.
+  </div>
+
+  <div class="theorem-box">
+    <strong>خواص الزمر التبديلية:</strong>
+    <ol style="padding-right: 1rem;">
+      <li>كل زمرة من الرتبة \(p\) (أولية) هي تبديلية.</li>
+      <li>كل زمرة دورية هي تبديلية.</li>
+      <li>الزمرة \(S_n\) (تباديل \(n\) عنصر) هي <strong>غير تبديلية</strong> لـ \(n \geq 3\).</li>
+      <li>زمرة Klein ذات الرتبة 4 (\(V_4\) أو \(\Z_2 \times \Z_2\)) هي تبديلية وليست دورية.</li>
+    </ol>
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> التحقق من أن \((\Z_n, \oplus)\) هي زمرة تبديلية:<br>
+    $$[a] \oplus [b] = [a + b \pmod n] = [b + a \pmod n] = [b] \oplus [a]$$
+    إذن \((\Z_n, \oplus)\) <strong>زمرة تبديلية</strong> لكل \(n \geq 1\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال - زمرة Klein \(V_4\):</strong>
+    $$V_4 = \{e, a, b, c\}$$
+    جدول الضرب:
+    <table>
+      <tr><th>\(\ast\)</th><th>\(e\)</th><th>\(a\)</th><th>\(b\)</th><th>\(c\)</th></tr>
+      <tr><th>\(e\)</th><td>\(e\)</td><td>\(a\)</td><td>\(b\)</td><td>\(c\)</td></tr>
+      <tr><th>\(a\)</th><td>\(a\)</td><td>\(e\)</td><td>\(c\)</td><td>\(b\)</td></tr>
+      <tr><th>\(b\)</th><td>\(b\)</td><td>\(c\)</td><td>\(e\)</td><td>\(a\)</td></tr>
+      <tr><th>\(c\)</th><td>\(c\)</td><td>\(b\)</td><td>\(a\)</td><td>\(e\)</td></tr>
+    </table>
+    هذه زمرة <strong>تبديلية</strong> (جدول متماثل حول القطر الرئيسي) لكنها <strong>ليست دورية</strong> (كل عنصر غير المحايد له رتبة 2).
+  </div>
+
+  <div class="theorem-box">
+    <strong>مبرهنة:</strong> إذا كانت كل عناصر الزمرة \(G\) تحقق \(x^2 = e\) (أي كل عنصر هو عكس نفسه)، فإن \(G\) <strong>زمرة تبديلية</strong>.<br><br>
+    <strong>البرهان:</strong> لكل \(a, b \in G\):
+    $$(ab)^2 = e \Rightarrow abab = e \Rightarrow ab = b^{-1}a^{-1} = ba$$
+    (لأن \(a^{-1} = a\) و \(b^{-1} = b\)).
+  </div>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب</div>
+    <p>أثبت أنه إذا كان \(G\) زمرة حيث \((ab)^2 = a^2b^2\) لكل \(a, b \in G\)، فإن \(G\) تبديلية.</p>
+  </div>
+  <div class="solution-box">
+    $$(ab)^2 = a^2b^2 \Rightarrow abab = aabb$$
+    بالضرب باليسار بـ \(a^{-1}\) واليمين بـ \(b^{-1}\):
+    $$a^{-1}(abab)b^{-1} = a^{-1}(aabb)b^{-1}$$
+    $$\Rightarrow ba = ab \quad \forall a,b \in G$$
+    إذن \(G\) تبديلية.
+  </div>
+
+  <div class="understood-section" data-id="ch7_abelian">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch7_abelian')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 8: INTEGERS MODULO N ========== -->
+<section class="section" id="ch8">
+  <h2 class="section-title">الأعداد الصحيحة Modulo n</h2>
+
+  <div class="definition-box">
+    <strong>تعريف (1.2.3):</strong> للعدد الصحيح الموجب \(n\)، نقول إن \(a\) متطابق مع \(b\) modulo \(n\) ونكتب:
+    $$a \equiv b \pmod n$$
+    إذا كان \(n\) يقسم \(a - b\)، أي \(n | (a - b)\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>تكافؤ modulo n:</strong> العلاقة \(\equiv \pmod n\) هي <strong>علاقة تكافؤ</strong> على \(\Z\). أصناف التكافؤ هي:
+    $$[a] = \{x \in \Z : x \equiv a \pmod n\} = \{a + kn : k \in \Z\}$$
+    مجموعة أصناف التكافؤ:
+    $$\Z_n = \{[0], [1], [2], ..., [n-1]\}$$
+  </div>
+
+  <h3>عمليات على \(\Z_n\)</h3>
+
+  <div class="definition-box">
+    <strong>الجمع modulo n:</strong>
+    $$[a] \oplus [b] = [a + b \pmod n]$$
+    <strong>الضرب modulo n:</strong>
+    $$[a] \otimes [b] = [ab \pmod n]$$
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية (2.2.3):</strong> \((\Z_n, \oplus)\) هي <strong>زمرة إبدالية</strong> من الرتبة \(n\) لكل \(n \geq 1\).<br><br>
+    لكن \((\Z_n, \otimes)\) <strong>ليست زمرة</strong> بشكل عام (العنصر \(0\) ليس له عكس).
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية (3.2.3):</strong> إذا كان \(a \equiv b \pmod n\) و \(c \equiv d \pmod n\)، فإن:
+    <ol style="padding-right: 1rem;">
+      <li>\(a + c \equiv b + d \pmod n\)</li>
+      <li>\(ac \equiv bd \pmod n\)</li>
+      <li>\(ac \equiv bc \pmod n\) لكل \(c \in \Z\)</li>
+      <li>\(a^m \equiv b^m \pmod n\) لكل \(m \in \Z^+\)</li>
+    </ol>
+  </div>
+
+  <div class="definition-box">
+    <strong>تعريف (4.2.3):</strong> مجموعة الأعداد الصحيحة modulo \(n\):
+    $$\Z_n = \{[0], [1], [2], ..., [n-1]\}$$
+  </div>
+
+  <div class="definition-box">
+    <strong>تعريف (7.2.3):</strong> <strong>زمرة الأعداد الصحيحة modulo \(n\)</strong>:
+    $$(\Z_n, \oplus_n) \text{ حيث } [a] \oplus_n [b] = [a + b]$$
+    هذه زمرة إبدالية من الرتبة \(n\).<br><br>
+    <strong>الوحدة الحلقية \(n\):</strong>
+    $$U(n) = \{[a] \in \Z_n : \gcd(a,n) = 1\}$$
+    مع عملية الضرب modulo \(n\). هذه زمرة إبدالية من الرتبة \(\phi(n)\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (5.2.3):</strong> أصناف التكافؤ modulo 3:
+    $$[0] = \{..., -6, -3, 0, 3, 6, 9, ...\}$$
+    $$[1] = \{..., -5, -2, 1, 4, 7, 10, ...\}$$
+    $$[2] = \{..., -4, -1, 2, 5, 8, 11, ...\}$$
+    ملاحظة: \([3] = [0]\)، \([4] = [1]\)، \([5] = [2]\) وهكذا.<br>
+    $$\Z_3 = \{[0], [1], [2]\}$$
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (8.2.3):</strong> جدول جمع \((\Z_5, \oplus)\):
+    <table>
+      <tr><th>\(\oplus\)</th><th>\([0]\)</th><th>\([1]\)</th><th>\([2]\)</th><th>\([3]\)</th><th>\([4]\)</th></tr>
+      <tr><th>\([0]\)</th><td>\([0]\)</td><td>\([1]\)</td><td>\([2]\)</td><td>\([3]\)</td><td>\([4]\)</td></tr>
+      <tr><th>\([1]\)</th><td>\([1]\)</td><td>\([2]\)</td><td>\([3]\)</td><td>\([4]\)</td><td>\([0]\)</td></tr>
+      <tr><th>\([2]\)</th><td>\([2]\)</td><td>\([3]\)</td><td>\([4]\)</td><td>\([0]\)</td><td>\([1]\)</td></tr>
+      <tr><th>\([3]\)</th><td>\([3]\)</td><td>\([4]\)</td><td>\([0]\)</td><td>\([1]\)</td><td>\([2]\)</td></tr>
+      <tr><th>\([4]\)</th><td>\([4]\)</td><td>\([0]\)</td><td>\([1]\)</td><td>\([2]\)</td><td>\([3]\)</td></tr>
+    </table>
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (9.2.3):</strong> جدول ضرب \((\Z_5^*, \otimes)\):
+    <table>
+      <tr><th>\(\otimes\)</th><th>\([1]\)</th><th>\([2]\)</th><th>\([3]\)</th><th>\([4]\)</th></tr>
+      <tr><th>\([1]\)</th><td>\([1]\)</td><td>\([2]\)</td><td>\([3]\)</td><td>\([4]\)</td></tr>
+      <tr><th>\([2]\)</th><td>\([2]\)</td><td>\([4]\)</td><td>\([1]\)</td><td>\([3]\)</td></tr>
+      <tr><th>\([3]\)</th><td>\([3]\)</td><td>\([1]\)</td><td>\([4]\)</td><td>\([2]\)</td></tr>
+      <tr><th>\([4]\)</th><td>\([4]\)</td><td>\([3]\)</td><td>\([2]\)</td><td>\([1]\)</td></tr>
+    </table>
+    العناصر العكسية: \([2]^{-1} = [3]\)، \([3]^{-1} = [2]\)، \([4]^{-1} = [4]\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (10.2.3):</strong> أثبت أن \((\Z_9^*, \otimes)\) ليست زمرة.<br>
+    جدول الضرب modulo 9:
+    <table>
+      <tr><th>\(\otimes\)</th><th>\([1]\)</th><th>\([2]\)</th><th>\([4]\)</th><th>\([5]\)</th><th>\([7]\)</th><th>\([8]\)</th></tr>
+      <tr><th>\([1]\)</th><td>\([1]\)</td><td>\([2]\)</td><td>\([4]\)</td><td>\([5]\)</td><td>\([7]\)</td><td>\([8]\)</td></tr>
+      <tr><th>\([2]\)</th><td>\([2]\)</td><td>\([4]\)</td><td>\([8]\)</td><td>\([1]\)</td><td>\([5]\)</td><td>\([7]\)</td></tr>
+      <tr><th>\([4]\)</th><td>\([4]\)</td><td>\([8]\)</td><td>\([7]\)</td><td>\([2]\)</td><td>\([1]\)</td><td>\([5]\)</td></tr>
+      <tr><th>\([5]\)</th><td>\([5]\)</td><td>\([1]\)</td><td>\([2]\)</td><td>\([7]\)</td><td>\([8]\)</td><td>\([4]\)</td></tr>
+      <tr><th>\([7]\)</th><td>\([7]\)</td><td>\([5]\)</td><td>\([1]\)</td><td>\([8]\)</td><td>\([4]\)</td><td>\([2]\)</td></tr>
+      <tr><th>\([8]\)</th><td>\([8]\)</td><td>\([7]\)</td><td>\([5]\)</td><td>\([4]\)</td><td>\([2]\)</td><td>\([1]\)</td></tr>
+    </table>
+    ملاحظة: \(\Z_9^* = U(9) = \{1, 2, 4, 5, 7, 8\}\) وهي <strong>زمرة</strong> فعلاً!<br>
+    الرتبة = \(\phi(9) = 9(1 - \frac{1}{3}) = 6\). العنصر المحايد هو \(1\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية (6.2.3):</strong> إذا كان \(n\) عدداً أولياً، فإن \((\Z_n^*, \otimes)\) هي <strong>زمرة إبدالية</strong> من الرتبة \(n-1\).<br><br>
+    هذه الزمرة <strong>دورية</strong> (هناك عنصر مولد).
+  </div>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب</div>
+    <p>أوجد أصغر \(x\) صحيح موجب يحقق: \([x] \oplus_6 [4] = [1]\) في \((\Z_6, \oplus)\).</p>
+  </div>
+  <div class="solution-box">
+    $$[x] \oplus_6 [4] = [1] \Rightarrow [x + 4] = [1]$$
+    $$\Rightarrow x + 4 \equiv 1 \pmod 6 \Rightarrow x \equiv -3 \equiv 3 \pmod 6$$
+    أصغر حل موجب هو \(x = 3\).
+  </div>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب</div>
+    <p>أوجد \([x]^{-1} \otimes_7 [3] = [2]\) في \((\Z_7^*, \otimes)\).</p>
+  </div>
+  <div class="solution-box">
+    من جدول ضرب \(\Z_7^*\): \([3]^{-1} = [5]\) لأن \(3 \times 5 = 15 \equiv 1 \pmod 7\).<br>
+    $$[x]^{-1} \otimes_7 [3] = [2]$$
+    $$[x]^{-1} = [2] \otimes_7 [3]^{-1} = [2] \otimes_7 [5] = [10] = [3]$$
+    إذن \([x]^{-1} = [3]\)، وبالتالي \([x] = [3]^{-1} = [5]\).
+  </div>
+
+  <div class="understood-section" data-id="ch8_modulo">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch8_modulo')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 9: CYCLIC GROUPS ========== -->
+<section class="section" id="ch9">
+  <h2 class="section-title">الزمر الدورية (Cyclic Groups)</h2>
+
+  <div class="definition-box">
+    <strong>تعريف:</strong> الزمرة \((G, \ast)\) تسمى <strong>زمرة دورية</strong> (Cyclic Group) إذا وجد عنصر \(g \in G\) يسمى <strong>مولداً</strong> (Generator) حيث:
+    $$G = \langle g \rangle = \{g^k : k \in \Z\}$$
+    أي أن كل عنصر في \(G\) يمكن كتابته على صورة قوة للمولد \(g\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية:</strong> كل زمرة دورية هي <strong>إبدالية</strong>.<br><br>
+    <strong>البرهان:</strong> ليكن \(G = \langle g \rangle\) و \(a, b \in G\). إذن \(a = g^m\)، \(b = g^n\) لبعض \(m, n \in \Z\).<br>
+    $$ab = g^m g^n = g^{m+n} = g^{n+m} = g^n g^m = ba$$
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية:</strong> الزمرة الدورية من الرتبة \(n\) تكافئ \((\Z_n, \oplus)\).<br><br>
+    الزمرة الدورية غير المنتهية تكافئ \((\Z, +)\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية:</strong> في زمرة دورية من الرتبة \(n\)، المولدات هي العناصر \(g^k\) حيث \(\gcd(k, n) = 1\).<br>
+    عدد المولدات = \(\phi(n)\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> \(\Z_6 = \langle 1 \rangle\) دورية من الرتبة 6.<br>
+    المولدات: العناصر التي gcd\((k, 6) = 1\): \(k \in \{1, 5\}\).<br>
+    إذن المولدات هي \([1]\) و \([5]\) (عددها \(\phi(6) = 2\)).<br><br>
+    للتحقق: \(\langle 5 \rangle = \{0, 5, 4, 3, 2, 1\} = \Z_6\) \(✓\)
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> \((\Z_8, \oplus)\) - المولدات هي العناصر الفردية:
+    $$\langle 1 \rangle = \Z_8, \quad \langle 3 \rangle = \{0, 3, 6, 1, 4, 7, 2, 5\} = \Z_8$$
+    $$\langle 5 \rangle = \Z_8, \quad \langle 7 \rangle = \{0, 7, 6, 5, 4, 3, 2, 1\} = \Z_8$$
+    عدد المولدات = \(\phi(8) = 4\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>خواص الزمر الدورية:</strong>
+    <ol style="padding-right: 1rem;">
+      <li>كل زمرة من الرتبة الأولية \(p\) هي دورية (إبدالية).</li>
+      <li>إذا كانت \(|G| = p\) (أولي)، فإن \(G \cong \Z_p\).</li>
+      <li>الزمـرة \((\Z_n^*, \otimes)\) دورية إذا وفقط إذا \(n = 2, 4, p^k, 2p^k\) حيث \(p\) فردي أولي.</li>
+      <li>\((\Z_p^*, \otimes)\) دورية لكل أولي \(p\). هذا يعني وجود <strong>جذر أولي</strong> modulo \(p\).</li>
+    </ol>
+  </div>
+
+  <div class="definition-box">
+    <strong>تعريف:</strong> <strong>الزمرة الدورية من الرتبة \(n\)</strong>:
+    $$C_n = \langle g \rangle = \{e, g, g^2, ..., g^{n-1}\}$$
+    حيث \(g^n = e\).
+  </div>
+
+  <div class="card">
+    <div class="card-title">جدول ملخص - الزمر الدورية حتى الرتبة 8</div>
+    <table>
+      <tr><th>الرتبة</th><th>\(\Z_n\)</th><th>دورية؟</th><th>عدد المولدات \(\phi(n)\)</th><th>الزمر الجزئية</th></tr>
+      <tr><td>\(1\)</td><td>\(\Z_1\)</td><td>نعم</td><td>\(1\)</td><td>\(\{0\}\)</td></tr>
+      <tr><td>\(2\)</td><td>\(\Z_2\)</td><td>نعم</td><td>\(1\)</td><td>\(\{0\}, \Z_2\)</td></tr>
+      <tr><td>\(3\)</td><td>\(\Z_3\)</td><td>نعم</td><td>\(2\)</td><td>\(\{0\}, \Z_3\)</td></tr>
+      <tr><td>\(4\)</td><td>\(\Z_4\)</td><td>نعم</td><td>\(2\)</td><td>\(\{0\}, \{0,2\}, \Z_4\)</td></tr>
+      <tr><td>\(5\)</td><td>\(\Z_5\)</td><td>نعم</td><td>\(4\)</td><td>\(\{0\}, \Z_5\)</td></tr>
+      <tr><td>\(6\)</td><td>\(\Z_6\)</td><td>نعم</td><td>\(2\)</td><td>\(\{0\}, \{0,2,4\}, \{0,3\}, \Z_6\)</td></tr>
+      <tr><td>\(7\)</td><td>\(\Z_7\)</td><td>نعم</td><td>\(6\)</td><td>\(\{0\}, \Z_7\)</td></tr>
+      <tr><td>\(8\)</td><td>\(\Z_8\)</td><td>نعم</td><td>\(4\)</td><td>\(\{0\}, \{0,2,4,6\}, \{0,4\}, \Z_8\)</td></tr>
+    </table>
+  </div>
+
+  <div class="understood-section" data-id="ch9_cyclic">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch9_cyclic')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 10: NORMAL SUBGROUPS ========== -->
+<section class="section" id="ch10">
+  <h2 class="section-title">الزمر الجزئية الناظمة (Normal Subgroups)</h2>
+
+  <div class="definition-box">
+    <strong>تعريف (1.1.3.3):</strong> إذا كانت \(H\) زمرة جزئية من \(G\) (نكتب \(H \leq G\))، فإن <strong>الزمرة الجزئية الناظمة</strong> (Normal Subgroup) هي زمرة جزئية تحقق:
+    $$gH = Hg \quad \forall g \in G$$
+    أي أن <strong>الـ Coset اليساري = الـ Coset اليميني</strong> لكل عنصر في \(G\).<br><br>
+    نرمز للزمرة الجزئية الناظمة بـ \(H \trianglelefteq G\) أو \(H \lhd G\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>شروط مكافئة للنظامة:</strong> للزمرة الجزئية \(H \leq G\)، الشروط التالية مكافئة:
+    <ol style="padding-right: 1rem;">
+      <li>\(gH = Hg\) لكل \(g \in G\)</li>
+      <li>\(gHg^{-1} = H\) لكل \(g \in G\) (أي \(ghg^{-1} \in H\) لكل \(h \in H, g \in G\))</li>
+      <li>\(gHg^{-1} \subseteq H\) لكل \(g \in G\)</li>
+    </ol>
+  </div>
+
+  <div class="theorem-box">
+    <strong>خواص الزمر الجزئية الناظمة:</strong>
+    <ul style="list-style: none; padding: 0;">
+      <li>\(•\) كل زمرة جزئية من <strong>زمرة إبدالية</strong> هي ناظمة.</li>
+      <li>\(•\) المركز \(Z(G)\) هو ناظم دائماً.</li>
+      <li>\(•\) الزمـر الجزئية من الرتبة \(n/2\) في زمرة من الرتبة \(n\) ناظمة.</li>
+      <li>\(•\) نواة أي تشاكل (Homomorphism) هي ناظمة.</li>
+    </ul>
+  </div>
+
+  <h3>المركز (Center)</h3>
+
+  <div class="definition-box">
+    <strong>تعريف:</strong> <strong>مركز الزمرة</strong> \(G\) هو:
+    $$Z(G) = \{x \in G : xg = gx \quad \forall g \in G\}$$
+    أي مجموعة العناصر التي <strong>تبدل</strong> مع كل عناصر الزمرة.
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية (3.2.3.3):</strong> \(Z(G) \trianglelefteq G\) (المركز ناظم دائماً).<br><br>
+    <strong>البرهان:</strong> لنثبت \(gZ(G)g^{-1} \subseteq Z(G)\) لكل \(g \in G\).<br>
+    ليكن \(x \in Z(G)\). نريد إثبات \(gxg^{-1} \in Z(G)\).<br>
+    لكل \(a \in G\):
+    $$(gxg^{-1})a = gxg^{-1}a = gxg^{-1}ag = g(g^{-1}ag)x = ax$$
+    (باستخدام خاصية أن \(x\) في المركز).<br>
+    إذن \(gxg^{-1} \in Z(G)\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (2.2.3.3):</strong> في \(S_3\)، ليكن \(H = \{e, (12)\}\).<br>
+    التحقق من النظامة:
+    $$(13)H = \{(13), (123)\} \neq \{(13), (132)\} = H(13)$$
+    إذن \(H\) <strong>ليست ناظمة</strong> في \(S_3\).<br><br>
+    لكن \(A_3 = \{e, (123), (132)\}\) هي <strong>ناظمة</strong> في \(S_3\) (لأن رتبتها 3 = \(6/2\)).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال (3.1.3.3):</strong> في \((\Z, +)\)، ليكن \(H = (3\Z, +) = \{..., -6, -3, 0, 3, 6, ...\}\).<br>
+    بما أن \((\Z, +)\) إبدالية، فإن \(H\) <strong>ناظمة</strong>.<br>
+    الـ Cosets: \(0 + H\)، \(1 + H\)، \(2 + H\).<br>
+    $$\Z/H = \{H, 1+H, 2+H\}$$
+  </div>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب</div>
+    <p>أوجد المركز \(Z(S_3)\).</p>
+  </div>
+  <div class="solution-box">
+    العنصر \(e\) دائماً في المركز. لنتحقق من التباديل الأخرى:<br>
+    \((12)(13) = (132)\) بينما \((13)(12) = (123)\) - غير متبدلين!<br>
+    إذن \((12) \notin Z(S_3)\). بالمثل لجميع التباديل غير المحايدة.<br><br>
+    $$Z(S_3) = \{e\}$$
+  </div>
+
+  <div class="understood-section" data-id="ch10_normal">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch10_normal')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 11: COSETS & LAGRANGE ========== -->
+<section class="section" id="ch11">
+  <h2 class="section-title">Cosets و مبرهنة Lagrange</h2>
+
+  <div class="definition-box">
+    <strong>تعريف (1.1.3.3):</strong> لزمرة جزئية \(H \leq G\) وعنصر \(a \in G\):
+    <ul style="list-style: none; padding: 0;">
+      <li><strong>Coset اليميني:</strong> \(Ha = \{ha : h \in H\}\)</li>
+      <li><strong>Coset اليساري:</strong> \(aH = \{ah : h \in H\}\)</li>
+    </ul>
+    العنصر \(a\) يسمى <strong>ممثلاً</strong> (Representative) للـ Coset.
+  </div>
+
+  <div class="theorem-box">
+    <strong>ملاحظات مهمة:</strong>
+    <ol style="padding-right: 1rem;">
+      <li>\(aH = H = Ha\) لكل \(a \in H\)</li>
+      <li>\(a = ae \in aH\) و \(a = ea \in Ha\) لكل \(a \in G\)</li>
+      <li>إذا كانت \(G\) إبدالية، فإن \(aH = Ha\) دائماً</li>
+      <li>كل عنصر ينتمي إلى coset واحد فقط</li>
+    </ol>
+  </div>
+
+  <div class="theorem-box">
+    <strong>مبرهنة (6.1.3.3):</strong> أي cosetين (يمينيين أو يساريين) لزمرة جزئية \(H\) إما متساويان أو متطابقان ( disjoint).
+  </div>
+
+  <div class="proof-box">
+    لنثبت أن \(aH \cap bH \neq \emptyset \Rightarrow aH = bH\).<br><br>
+    ليكن \(x \in aH \cap bH\). إذن \(x = ah_1 = bh_2\) لبعض \(h_1, h_2 \in H\).<br>
+    إذن \(a = bh_2h_1^{-1}\). ليكن \(h = h_2h_1^{-1} \in H\).<br>
+    $$aH = (bh)H = b(hH) = bH$$
+    (لأن \(hH = H\) لـ \(h \in H\)).
+  </div>
+
+  <div class="theorem-box">
+    <strong>مبرهنة Lagrange:</strong> إذا كانت \(G\) زمرة <strong>منتهية</strong> و \(H \leq G\)، فإن:
+    $$|H| \text{ يقسم } |G|$$
+    وعدد Cosets اليمينية (أو اليسارية) يساوي:
+    $$[G:H] = \frac{|G|}{|H|}$$
+    ويسمى هذا العدد <strong>المؤشر</strong> (Index) لـ \(H\) في \(G\).
+  </div>
+
+  <div class="proof-box">
+    <strong>برهان مبرهنة Lagrange:</strong><br><br>
+    (1) كل Coset \(aH\) له نفس عدد العناصر مثل \(H\) (لأن \(h \mapsto ah\) تقابلية).<br><br>
+    (2) Cosets مختلفة متطابقة (من النظرية السابقة).<br><br>
+    (3) كل عنصر في \(G\) ينتمي إلى coset (لأن \(a = ae \in aH\)).<br><br>
+    إذن \(G\) تُقسم إلى cosets متطابقة، كل منها له \(|H|\) عنصر.<br>
+    $$|G| = |H| \cdot [G:H] \Rightarrow [G:H] = \frac{|G|}{|H|}$$
+  </div>
+
+  <div class="theorem-box">
+    <strong>نتائج مهمة من Lagrange:</strong>
+    <ol style="padding-right: 1rem;">
+      <li>رتبة أي عنصر تقسم رتبة الزمرة: \(|a|\) يقسم \(|G|\).</li>
+      <li>لأي \(a \in G\): \(a^{|G|} = e\).</li>
+      <li>كل زمرة من رتبة أولية \(p\) هي دورية (إبدالية).</li>
+      <li>إذا كانت \(|G| = p\) (أولي)، فإن \(G\) ليس لها زمر جزئية غير تافهة.</li>
+    </ol>
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> في \(S_3\)، ليكن \(H = \{e, (12)\}\).<br>
+    Cosets اليسارية:
+    $$eH = \{e, (12)\} = (12)H$$
+    $$(13)H = \{(13), (123)\} = (123)H$$
+    $$(23)H = \{(23), (132)\} = (132)H$$
+    عدد الـ Cosets = \(6/2 = 3\).<br><br>
+    Cosets اليمينية:
+    $$He = \{e, (12)\} = H(12)$$
+    $$H(13) = \{(13), (132)\} = H(132)$$
+    $$H(23) = \{(23), (123)\} = H(123)$$
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> في \((\Z_{12}, \oplus)\)، ليكن \(H = \langle 4 \rangle = \{0, 4, 8\}\).<br>
+    رتبة \(H = 3\)، و \(|G| = 12\).<br>
+    المؤشر: \([G:H] = 12/3 = 4\).<br><br>
+    الـ Cosets:
+    $$H = \{0, 4, 8\}$$
+    $$1 + H = \{1, 5, 9\}$$
+    $$2 + H = \{2, 6, 10\}$$
+    $$3 + H = \{3, 7, 11\}$$
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية:</strong> المؤشر \(n\) لأي زمرة جزئية \(H\) من زمرة \(G\) ينقسم على رتبة كل عنصر في الزمرة القسمة \(G/H\).
+  </div>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب</div>
+    <p>في \((\Z_{24}, \oplus)\)، ليكن \(H = \langle 6 \rangle\). أوجد جميع Cosets \(H\).</p>
+  </div>
+  <div class="solution-box">
+    $$H = \langle 6 \rangle = \{0, 6, 12, 18\} \Rightarrow |H| = 4$$
+    $$[G:H] = 24/4 = 6 \text{ cosets}$$
+    <table>
+      <tr><th>الممثل</th><td>\(0\)</td><td>\(1\)</td><td>\(2\)</td><td>\(3\)</td><td>\(4\)</td><td>\(5\)</td></tr>
+      <tr><th>Coset</th><td>\(\{0,6,12,18\}\)</td><td>\(\{1,7,13,19\}\)</td><td>\(\{2,8,14,20\}\)</td><td>\(\{3,9,15,21\}\)</td><td>\(\{4,10,16,22\}\)</td><td>\(\{5,11,17,23\}\)</td></tr>
+    </table>
+  </div>
+
+  <div class="understood-section" data-id="ch11_coset">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch11_coset')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 12: QUOTIENT GROUP ========== -->
+<section class="section" id="ch12">
+  <h2 class="section-title">زمرة القسمة (Quotient Group)</h2>
+
+  <div class="definition-box">
+    <strong>تعريف (1.4.3):</strong> إذا كانت \(H \trianglelefteq G\) (ناظمة)، فإن <strong>زمرة القسمة</strong> (Quotient Group) هي:
+    $$G/H = \{aH : a \in G\}$$
+    مع العملية:
+    $$(aH)(bH) = (ab)H$$
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية (2.4.3):</strong> إذا كانت \(H \trianglelefteq G\)، فإن \(G/H\) هي <strong>زمرة</strong> بالفعل.<br><br>
+    <strong>البرهان:</strong> نحتاج لإثبات أن العملية مُعرَّفة جيداً (well-defined).<br><br>
+    ليكن \(aH = a'H\) و \(bH = b'H\). نريد إثبات \((ab)H = (a'b')H\).<br><br>
+    من \(aH = a'H\): \(a' = ah_1\) لبعض \(h_1 \in H\).<br>
+    من \(bH = b'H\): \(b' = bh_2\) لبعض \(h_2 \in H\).<br><br>
+    $$a'b' = ah_1bh_2 = a(h_1b)h_2$$
+    بما أن \(H\) ناظمة: \(h_1b = bh_3\) لبعض \(h_3 \in H\).<br>
+    $$a'b' = abh_3h_2 \in (ab)H$$
+    إذن \((a'b')H = (ab)H\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>خواص زمرة القسمة:</strong>
+    <ol style="padding-right: 1rem;">
+      <li>العنصر المحايد في \(G/H\) هو \(eH = H\).</li>
+      <li>\((aH)^{-1} = a^{-1}H\).</li>
+      <li>\(|G/H| = [G:H] = \frac{|G|}{|H|}\).</li>
+      <li>إذا كانت \(G\) إبدالية، فإن \(G/H\) إبدالية.</li>
+    </ol>
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> \(G = \Z\)، \(H = 3\Z = \{..., -6, -3, 0, 3, 6, ...\}\).<br>
+    بما أن \(\Z\) إبدالية، فإن \(3\Z \trianglelefteq \Z\).<br>
+    $$\Z/3\Z = \{0 + 3\Z, 1 + 3\Z, 2 + 3\Z\} = \{[0], [1], [2]\} \cong \Z_3$$
+    العملية: \((1 + 3\Z) + (2 + 3\Z) = (1+2) + 3\Z = 3 + 3\Z = 0 + 3\Z\).<br><br>
+    هذا يكافئ \((\Z_3, \oplus)\).
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> \(G = S_3\)، \(H = A_3 = \{e, (123), (132)\}\).<br>
+    رتبة \(H = 3\)، والمؤشر \([S_3 : A_3] = 6/3 = 2\).<br>
+    $$S_3/A_3 = \{A_3, (12)A_3\}$$
+    جدول الضرب:
+    <table>
+      <tr><th></th><th>\(A_3\)</th><th>\((12)A_3\)</th></tr>
+      <tr><th>\(A_3\)</th><td>\(A_3\)</td><td>\((12)A_3\)</td></tr>
+      <tr><th>\((12)A_3\)</th><td>\((12)A_3\)</td><td>\(A_3\)</td></tr>
+    </table>
+    إذن \(S_3/A_3 \cong \Z_2\).
+  </div>
+
+  <div class="theorem-box">
+    <strong>مبرهنة:</strong> إذا كانت \(G\) زمرة و \(Z(G)\) مركزها، فإن:<br>
+    إذا كان \(G/Z(G)\) دوري، فإن \(G\) إبدالية.<br><br>
+    <strong>ناتج:</strong> إذا كانت \(G\) غير إبدالية، فإن \(G/Z(G)\) <strong>لا يمكن أن تكون دورية</strong>.
+  </div>
+
+  <div class="theorem-box">
+    <strong>مبرهنة:</strong> إذا كانت \(|G| = p^2\) حيث \(p\) أولي، فإن \(G\) إبدالية.<br><br>
+    <strong>البرهان:</strong> من مبرهنة التصنيف، إما \(G \cong \Z_{p^2}\) (دورية) أو \(G \cong \Z_p \times \Z_p\).<br>
+    في الحالتين، \(G\) إبدالية.
+  </div>
+
+  <div class="exercise-box">
+    <div class="exercise-title">تدريب</div>
+    <p>أوجد جميع عناصر \(G/H\) حيث \(G = \Z_{12}\) و \(H = \langle 4 \rangle\)، ثم اكتب جدول العملية.</p>
+  </div>
+  <div class="solution-box">
+    $$H = \{0, 4, 8\} \Rightarrow [G:H] = 12/3 = 4$$
+    $$G/H = \{H, 1+H, 2+H, 3+H\}$$
+    <table>
+      <tr><th>\(+\)</th><th>\(H\)</th><th>\(1+H\)</th><th>\(2+H\)</th><th>\(3+H\)</th></tr>
+      <tr><th>\(H\)</th><td>\(H\)</td><td>\(1+H\)</td><td>\(2+H\)</td><td>\(3+H\)</td></tr>
+      <tr><th>\(1+H\)</th><td>\(1+H\)</td><td>\(2+H\)</td><td>\(3+H\)</td><td>\(H\)</td></tr>
+      <tr><th>\(2+H\)</th><td>\(2+H\)</td><td>\(3+H\)</td><td>\(H\)</td><td>\(1+H\)</td></tr>
+      <tr><th>\(3+H\)</th><td>\(3+H\)</td><td>\(H\)</td><td>\(1+H\)</td><td>\(2+H\)</td></tr>
+    </table>
+    إذن \(G/H \cong \Z_4\).
+  </div>
+
+  <div class="understood-section" data-id="ch12_quotient">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch12_quotient')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== CHAPTER 13: HOMOMORPHISMS & ISOMORPHISMS ========== -->
+<section class="section" id="ch13">
+  <h2 class="section-title">التشاكل والتماثل (Homomorphisms & Isomorphisms)</h2>
+
+  <div class="definition-box">
+    <strong>تعريف:</strong> المسقط \(\varphi: (G, \ast) \to (G', \circ)\) يسمى <strong>تشاكل</strong> (Homomorphism) إذا:
+    $$\varphi(a \ast b) = \varphi(a) \circ \varphi(b) \quad \forall a, b \in G$$
+  </div>
+
+  <div class="definition-box">
+    <strong>أنواع التشاكلات:</strong>
+    <ul style="list-style: none; padding: 0;">
+      <li>\(•\) <strong>تماثل (Isomorphism):</strong> تشاكل تقابلياً (bijective). نكتب \(G \cong G'\).</li>
+      <li>\(•\) <strong>أحادي (Monomorphism):</strong> تشاكل واحد لواحد (injective).</li>
+      <li>\(•\) <strong>شامل (Epimorphism):</strong> تشاكل شاملاً (surjective).</li>
+      <li>\(•\) <strong>تشاكل ذاتي (Endomorphism):</strong> تشاكل من \(G\) إلى نفسها.</li>
+      <li>\(•\) <strong>تماثل ذاتي (Automorphism):</strong> تماثل من \(G\) إلى نفسها.</li>
+    </ul>
+  </div>
+
+  <h3>النواة والصورة</h3>
+
+  <div class="definition-box">
+    <strong>تعريف:</strong> لـتشاكل \(\varphi: G \to G'\):
+    <ul style="list-style: none; padding: 0;">
+      <li><strong>النواة (Kernel):</strong> $$\ker(\varphi) = \{g \in G : \varphi(g) = e_{G'}\}$$</li>
+      <li><strong>الصورة (Image):</strong> $$\text{Im}(\varphi) = \{\varphi(g) : g \in G\}$$</li>
+    </ul>
+  </div>
+
+  <div class="theorem-box">
+    <strong>نظرية أساسية:</strong>
+    <ol style="padding-right: 1rem;">
+      <li>\(\ker(\varphi) \trianglelefteq G\) (النواة ناظمة دائماً).</li>
+      <li>\(\text{Im}(\varphi) \leq G'\) (الصورة زمرة جزئية).</li>
+      <li>\(\varphi\) أحادي (monomorphism) \(\Leftrightarrow \ker(\varphi) = \{e_G\}\).</li>
+      <li>\(\varphi\) شامل (epimorphism) \(\Leftrightarrow \text{Im}(\varphi) = G'\).</li>
+    </ol>
+  </div>
+
+  <div class="theorem-box">
+    <strong>مبرهنة التماثل الأساسية (First Isomorphism Theorem):</strong>
+    $$G/\ker(\varphi) \cong \text{Im}(\varphi)$$
+    بشكل خاص، إذا كان \(\varphi: G \to G'\) تشاكل شاملاً (epimorphism)، فإن:
+    $$G/\ker(\varphi) \cong G'$$
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> التشاكل \(\varphi: (\Z, +) \to (\Z_n, \oplus)\) حيث \(\varphi(k) = [k]\).<br>
+    <strong>التحقق:</strong> \(\varphi(a + b) = [a + b] = [a] \oplus [b] = \varphi(a) \oplus \varphi(b)\) \(✓\).<br><br>
+    <strong>النواة:</strong> \(\ker(\varphi) = \{k \in \Z : [k] = [0]\} = n\Z\).<br>
+    <strong>الصورة:</strong> \(\text{Im}(\varphi) = \Z_n\) (شامل).<br><br>
+    من مبرهنة التماثل:
+    $$\Z/n\Z \cong \Z_n$$
+  </div>
+
+  <div class="example-box">
+    <strong>مثال:</strong> \(\varphi: (\R^+, \cdot) \to (\R, +)\) حيث \(\varphi(x) = \ln(x)\).<br>
+    <strong>التحقق:</strong> \(\varphi(xy) = \ln(xy) = \ln(x) + \ln(y) = \varphi(x) + \varphi(y)\) \(✓\).<br><br>
+    \(\ker(\varphi) = \{x \in \R^+ : \ln(x) = 0\} = \{1\}\).<br>
+    بما أن النواة = \(\{1\}\)، فإن \(\varphi\) <strong>أحادي</strong>.<br>
+    \(\text{Im}(\varphi) = \R\) (شامل).<br><br>
+    إذن \(\varphi\) هو <strong>تماثل</strong>:
+    $$(\R^+, \cdot) \cong (\R, +)$$
+  </div>
+
+  <div class="theorem-box">
+    <strong>مبرهنة التماثل الثانية:</strong> إذا كانت \(H \leq G\) و \(N \trianglelefteq G\)، فإن:
+    $$H/(H \cap N) \cong HN/N$$
+  </div>
+
+  <div class="theorem-box">
+    <strong>مبرهنة التماثل الثالثة:</strong> إذا كانت \(H, K \trianglelefteq G\) و \(K \subseteq H\)، فإن:
+    $$(G/K)/(H/K) \cong G/H$$
+  </div>
+
+  <div class="card">
+    <div class="card-title">ملخص - التشاكلات والتماثلات</div>
+    <table>
+      <tr><th>المفهوم</th><th>التعريف</th></tr>
+      <tr><td>Homomorphism</td><td>\(\varphi(ab) = \varphi(a)\varphi(b)\)</td></tr>
+      <tr><td>Isomorphism</td><td>Homomorphism + تقابلية (bijective)</td></tr>
+      <tr><td>Kernel</td><td>\(\{g : \varphi(g) = e\} \trianglelefteq G\)</td></tr>
+      <tr><td>Image</td><td>\(\{\varphi(g)\} \leq G'\)</td></tr>
+      <tr><td>1st Isomorphism Thm</td><td>\(G/\ker(\varphi) \cong \text{Im}(\varphi)\)</td></tr>
+    </table>
+  </div>
+
+  <div class="understood-section" data-id="ch13_homo">
+    <button class="understood-btn" onclick="markUnderstood(this, 'ch13_homo')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== FORMULA SHEET ========== -->
+<section class="section" id="formula">
+  <h2 class="section-title">ملخص القوانين</h2>
+
+  <div class="card">
+    <div class="card-title">تعريف الزمرة</div>
+    <p>\((G, \ast)\) هي زمرة إذا:</p>
+    <ol style="color: var(--text-secondary); padding-right: 1.2rem;">
+      <li>\(\forall a,b \in G: a \ast b \in G\) (إغلاق)</li>
+      <li>\((a \ast b) \ast c = a \ast (b \ast c)\) (تجميعية)</li>
+      <li>\(\exists e \in G: a \ast e = e \ast a = a\) (محايد)</li>
+      <li>\(\forall a, \exists a^{-1}: a \ast a^{-1} = a^{-1} \ast a = e\) (عكس)</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="card-title">الرتب والمولدات</div>
+    <ul style="color: var(--text-secondary); list-style: none; padding: 0;">
+      <li>\(• |a| = n \Leftrightarrow a^n = e\) (أصغر \(n\) موجب)</li>
+      <li>\(• |a^k| = \frac{n}{\gcd(n,k)}\) إذا كان \(|a| = n\)</li>
+      <li>\(• |G| = n \Rightarrow a^n = e\) (لجميع \(a \in G\))</li>
+      <li>\(• G = \langle g \rangle \Leftrightarrow G\) دورية</li>
+      <li>\(•\) عدد المولدات = \(\phi(n)\)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Lagrange والCosets</div>
+    <ul style="color: var(--text-secondary); list-style: none; padding: 0;">
+      <li>\(• H \leq G \Rightarrow |H| \text{ يقسم } |G|\)</li>
+      <li>\(• [G:H] = \frac{|G|}{|H|}\)</li>
+      <li>\(• |aH| = |H|\) لكل \(a \in G\)</li>
+      <li>\(• aH = bH \Leftrightarrow b^{-1}a \in H\)</li>
+      <li>\(• aH = H \Leftrightarrow a \in H\)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">الزمر الناظمة وزمرة القسمة</div>
+    <ul style="color: var(--text-secondary); list-style: none; padding: 0;">
+      <li>\(• H \trianglelefteq G \Leftrightarrow gHg^{-1} = H\)</li>
+      <li>\(• G/H = \{aH : a \in G\}\)</li>
+      <li>\(• (aH)(bH) = (ab)H\)</li>
+      <li>\(• |G/H| = [G:H] = \frac{|G|}{|H|}\)</li>
+      <li>\(•\) كل زمرة جزئية من زمرة إبدالية ناظمة</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">التشاكل والتماثل</div>
+    <ul style="color: var(--text-secondary); list-style: none; padding: 0;">
+      <li>\(• \varphi(ab) = \varphi(a)\varphi(b)\)</li>
+      <li>\(• \ker(\varphi) \trianglelefteq G\)</li>
+      <li>\(• \text{Im}(\varphi) \leq G'\)</li>
+      <li>\(• G/\ker(\varphi) \cong \text{Im}(\varphi)\) (التماثل الأساسي)</li>
+      <li>\(• \varphi\) أحادي \(\Leftrightarrow \ker(\varphi) = \{e\}\)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Modulo n</div>
+    <ul style="color: var(--text-secondary); list-style: none; padding: 0;">
+      <li>\(• a \equiv b \pmod n \Leftrightarrow n | (a-b)\)</li>
+      <li>\(• [a] \oplus [b] = [a+b \pmod n]\)</li>
+      <li>\(• [a] \otimes [b] = [ab \pmod n]\)</li>
+      <li>\(• (\Z_n, \oplus)\) زمرة إبدالية من الرتبة \(n\)</li>
+      <li>\(• (\Z_n^*, \otimes)\) زمرة إذا وفقط إذا \(n = p^k\) أو \(2p^k\) (أو \(1,2,4\))</li>
+    </ul>
+  </div>
+
+  <div class="understood-section" data-id="formula_sheet">
+    <button class="understood-btn" onclick="markUnderstood(this, 'formula_sheet')">✓ فهمت هذا الجزء</button>
+  </div>
+</section>
+
+<!-- ========== EXAM 1: 2023-2024 ========== -->
+<section class="section" id="exam1">
+  <h2 class="section-title">امتحان نهاية الفصل الدراسي الثاني 2023-2024</h2>
+
+  <div class="exam-header">
+    <h3>كلية العلوم - قسم الرياضيات | جامعة سوهاج</h3>
+    <p>المادة: نظرية الزمر | الوقت: ساعتان | الدرجة: 70 درجة</p>
+    <p>التاريخ: الاثنين 2024/6/3 | الفرقة: الأولى لاحة موحدة | الشعبة: رياضيات</p>
+  </div>
+
+  <h3 style="text-align:center;">الامتحان في صفحتين</h3>
+  <h3 style="text-align:center;">السؤال الأول: اختار الإجابة الصحيحة (كل نقطة درجتان)</h3>
+
+  <!-- Q1 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">1</span> مجموعة كل الرواسم الشامل من مجموعة الى نفسها مع عملية تركيب الرواسم تكون .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'b', 'q1')">(a) زمرة غير إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'b', 'q1')">(b) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'b', 'q1')">(c) شبيهة زمرة إبدالية</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'b', 'q1')">(d) مونيد</button>
+    </div>
+    <div class="feedback-box" id="q1-feedback"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">2</span> مجموعة كل المصفوفات المربعة تمثل مع عملية جمع المصفوفات .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'b', 'q2')">(a) زمرة غير إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'b', 'q2')">(b) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'b', 'q2')">(c) شبيهة زمرة فقط</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'b', 'q2')">(d) شبيهة زمرة بمحايد</button>
+    </div>
+    <div class="feedback-box" id="q2-feedback"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">3</span> النظام الجبري الثنائي \((n\Z, +)\) يمثل ..................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'q3')">(a) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'q3')">(b) غير إبدالية زمرة</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'q3')">(c) شبيهة زمرة إبدالية</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'q3')">(d) مونيد</button>
+    </div>
+    <div class="feedback-box" id="q3-feedback"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">4</span> أي زمرة دورانية رتبتها محدودة \(n\) تتماثل مع الزمرة .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'q4')">(a) \((\Z_n, +)\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'q4')">(b) \((\Z, +)\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'q4')">(c) \((\Q^+, +)\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'q4')">(d) \((\Z^+, +)\)</button>
+    </div>
+    <div class="feedback-box" id="q4-feedback"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">5</span> أي زمرة دورانية لابد وأن تكون .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'b', 'q5')">(a) غير إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'b', 'q5')">(b) إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'b', 'q5')">(c) تناهية</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'b', 'q5')">(d) خلاف ذلك</button>
+    </div>
+    <div class="feedback-box" id="q5-feedback"></div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">6</span> راسم التماثل بين أي زمرتين متماثلتين لابد وأن يكون .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'q6')">(a) تشاكل</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'q6')">(b) إحادي</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'q6')">(c) شامل</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'q6')">(d) كل ما سبق</button>
+    </div>
+    <div class="feedback-box" id="q6-feedback"></div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">7</span> كل العلاقات الآتية تمثل شرط من شروط الزمرة \((G, *)\) ما عدا .................. حيث \(e\) هو العنصر المحايد و \(a,b,c,e \in G\)</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'c', 'q7')">(a) \(a * (b * c) = (a * b) * c\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'c', 'q7')">(b) \(a * e = e * a = a\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'c', 'q7')">(c) \(a * b = b * a\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'c', 'q7')">(d) \(a * a^{-1} = a^{-1} * a = e\)</button>
+    </div>
+    <div class="feedback-box" id="q7-feedback"></div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">8</span> رتبة العنصر \((a * b)\) من الزمرة الإبدالية \((G, *)\) يساوي رتبة العنصر ..................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'q8')">(a) \((a * b)^{-1}\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'q8')">(b) \((b * a)^{-1}\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'q8')">(c) \(a^{-1} * b^{-1}\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'q8')">(d) كل ما سبق</button>
+    </div>
+    <div class="feedback-box" id="q8-feedback"></div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">9</span> كل الزمر الجزئية الممكنة من الزمرة \((\Z, +)\) هي ..................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'q9')">(a) \(\Z_n\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'q9')">(b) \(\Z^n\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'q9')">(c) \(\Z n\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'q9')">(d) \(n\Z\)</button>
+    </div>
+    <div class="feedback-box" id="q9-feedback"></div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">10</span> الزمرة \(H = \{e, (1\ 2\ 3), (1\ 3\ 2)\}\) تكون ....................... في \(S_3\)</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'q10')">(a) زمرة جزئية قياسية من</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'q10')">(b) زمرة جزئية غير قياسية من</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'q10')">(c) ليست زمرة جزئية من</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'q10')">(d) خلاف ذلك</button>
+    </div>
+    <div class="feedback-box" id="q10-feedback"></div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">11</span> بفرض أن العملية الثنائية \(*\) معرفة على عناصر مجموعة الأعداد القياسية بالعلاقة حيث \(a \neq 1\): \(a * b = a + b - ab\)، فإن العنصر المحايد هو ..................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'b', 'q11')">(a) \(2\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'b', 'q11')">(b) \(0\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'b', 'q11')">(c) \(1\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'b', 'q11')">(d) \(-1\)</button>
+    </div>
+    <div class="feedback-box" id="q11-feedback"></div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">12</span> الزمرة \((\Q^*, \times)\) تكون زمرة .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'q12')">(a) غير إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'q12')">(b) إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'q12')">(c) غير إبدالية</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'q12')">(d) خلاف ذلك</button>
+    </div>
+    <div class="feedback-box" id="q12-feedback"></div>
+  </div>
+
+  <h3 style="text-align:center; margin: 2rem 0;">— الصفحة التالية —</h3>
+
+  <!-- Q13 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">13</span> النظام الجبري \((\Z_n, \otimes_n)\) يمثل زمرة و إبدالية إذا كانت .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'q13')">(a) \(n = 2\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'q13')">(b) \(n = 3\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'q13')">(c) \(n = 7\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'q13')">(d) كل ما سبق</button>
+    </div>
+    <div class="feedback-box" id="q13-feedback"></div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">14</span> رتبة زمرة التماثلات الهندسية لشكل خماسي منتظم هي .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'q14')">(a) \(10\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'q14')">(b) \(8\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'q14')">(c) \(6\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'q14')">(d) \(4\)</button>
+    </div>
+    <div class="feedback-box" id="q14-feedback"></div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">15</span> زمرة تماثلات الخماسي المنتظم هي زمرة جزئية من الزمرة .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'q15')">(a) \((S_2, \times)\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'q15')">(b) \((S_3, \times)\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'q15')">(c) \((S_4, \times)\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'q15')">(d) \((S_5, \times)\)</button>
+    </div>
+    <div class="feedback-box" id="q15-feedback"></div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">16</span> تبديلة الواحدة دائماً تكون تبديلة .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'b', 'q16')">(a) فردية فقط</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'b', 'q16')">(b) زوجية فقط</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'b', 'q16')">(c) لا زوجية ولا فردية</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'b', 'q16')">(d) زوجية أو فردية</button>
+    </div>
+    <div class="feedback-box" id="q16-feedback"></div>
+  </div>
+
+  <!-- Q17 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">17</span> التبديلة \((13)(24)\) من زمرة التماثلات الهندسية للمربع تنتج من الدوران بزاوية .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'q17')">(a) \(180°\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'q17')">(b) \(90°\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'q17')">(c) \(120°\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'q17')">(d) \(60°\)</button>
+    </div>
+    <div class="feedback-box" id="q17-feedback"></div>
+  </div>
+
+  <!-- Q18 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">18</span> نواة الراسم \(\varphi: (\Z, +) \to (\Z_n, \oplus_n)\) هي .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'q18')">(a) \(\Z^n\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'q18')">(b) \(\Z_n\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'q18')">(c) \(\Z n\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'q18')">(d) \(n\Z\)</button>
+    </div>
+    <div class="feedback-box" id="q18-feedback"></div>
+  </div>
+
+  <!-- Q19 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">19</span> إذا كانت \((G, *)\) زمرة و \((H, *)\) زمرة جزئية منها فإن \((H, *)\) تسمى زمرة قياسية في \((G, *)\) إذا حققت .......................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'q19')">(a) \(g^{-1} * h * g \in H, \forall h \in H, g \in G\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'q19')">(b) \(G * H = H * G\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'q19')">(c) \(h^{-1} * g * h \in H, \forall h \in H, g \in G\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'q19')">(d) خلاف ذلك</button>
+    </div>
+    <div class="feedback-box" id="q19-feedback"></div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">20</span> مجموعة التطابق بمقياس \(n\) مع عملية الضرب بمقياس \(n\) تمثل ....................... حيث \(n\) عدد أولي.</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'q20')">(a) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'q20')">(b) شبيهة زمرة إبدالية فقط</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'q20')">(c) مونيد</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'q20')">(d) زمرة غير إبدالية</button>
+    </div>
+    <div class="feedback-box" id="q20-feedback"></div>
+  </div>
+
+  <h3 style="text-align:center; margin: 2rem 0;">السؤال الثاني: ضع علامة صح أو خطأ أمام كل عبارة (درجتان لكل نقطة)</h3>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">1</span> يفترض أن \((G, *)\) زمرة وكان \(a, b \in G\) فإنه يوجد عنصر وحيد \(y \in G\) يحقق أن \(a * y = b\).</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_1')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_1')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_1-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">2</span> لأي زمرة فإن قانون الإلغاء محقق.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_2')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_2')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_2-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">3</span> أي زمرة إبدالية تكون دورية.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_3')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_3')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_3-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">4</span> مربع أي تبديلة يساوي تبديلة الوحدة.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_4')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_4')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_4-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">5</span> أي راسم تنافر إحادي من مجموعة إلى نفسها يمثل تبديلة.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_5')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_5')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_5-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">6</span> مجموعة كل التبديلات الفردية لا تمثل زمرة مع عملية ضرب التبديلات.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_6')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_6')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_6-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">7</span> علاقة التماثل بين الزمر ليست علاقة تكافؤ.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_7')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_7')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_7-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">8</span> النظام الجبري \((\Z_n, \oplus_n)\) يمثل زمرة إبدالية لأي عدد صحيح موجب \(n\).</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_8')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_8')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_8-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">9</span> اتحاد أي زمرتين جزئيتين من زمرة ما ليس بالضرورة زمرة جزئية منها.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_9')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_9')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_9-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">10</span> أي زمرة جزئية من زمرة دورية لا تكون دورية.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_10')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_10')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_10-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">11</span> في الزمرة الدورانية ذات الرتبة المحدودة فإن رتبتها تساوي رتبة مولدها.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_11')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_11')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_11-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">12</span> رتبة أي عنصر في الزمرة تقسم رتبتها.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_12')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_12')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_12-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">13</span> أي زمرة لابد وأن تكون مونيد.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_13')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_13')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_13-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">14</span> الراسم المحافظ بين الأنظمة الجبرية يعني التشابه في الخواص.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_14')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_14')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_14-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">15</span> الزمرة لا تكون إبدالية إذا كان كل عنصر معكوس أو نفسه.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'tf1_15')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'tf1_15')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="tf1_15-feedback"></div>
+  </div>
+
+  <div style="text-align:center; margin: 2rem 0;">
+    <p style="color: var(--text-muted);">انتهت الأسئلة مع أطيب الأمنيات بالتوفيق والنجاح</p>
+  </div>
+
+  <div class="understood-section" data-id="exam1_complete">
+    <button class="understood-btn" onclick="markUnderstood(this, 'exam1_complete')">✓ أكملت هذا الامتحان</button>
+  </div>
+</section>
+
+<!-- ========== EXAM 2: 2024-2025 (1) ========== -->
+<section class="section" id="exam2">
+  <h2 class="section-title">امتحان نهاية الفصل الدراسي الثاني 2024-2025 (1)</h2>
+
+  <div class="exam-header">
+    <h3>كلية العلوم بسوهاج - قسم الرياضيات | الفرقة الأولى لاحة موحدة - الشعبة: أساسي رياضيات</h3>
+    <p>المادة: نظرية الزمر | الوقت: ساعتان | الدرجة: 70 درجة</p>
+    <p>التاريخ: الأحد 2025/9/14 | المدة: 3 ساعات</p>
+  </div>
+
+  <h3 style="text-align:center;">الامتحان في صفحتين</h3>
+  <h3 style="text-align:center;">السؤال الأول: اختار الإجابة الصحيحة (39 درجة لكل نقطة 3 درجات)</h3>
+
+  <!-- Q1 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">1</span> مجموعة القوى لمجموعة ما \(A\) مع عملية الفرق المتماثل تكون .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'b', 'e2q1')">(a) زمرة غير إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'b', 'e2q1')">(b) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'b', 'e2q1')">(c) شبيهة زمرة</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'b', 'e2q1')">(d) شبيهة زمرة غير إبدالية</button>
+    </div>
+    <div class="feedback-box" id="e2q1-feedback"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">2</span> مجموعة كل المصفوفات المربعة مع عملية جمع المصفوفات تمثل .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'e2q2')">(a) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'e2q2')">(b) زمرة غير إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'e2q2')">(c) شبيهة زمرة فقط</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'e2q2')">(d) شبيهة زمرة بمحايد</button>
+    </div>
+    <div class="feedback-box" id="e2q2-feedback"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">3</span> تكون \((H, *)\) زمرة جزئية تافهة من الزمرة \((G, *)\)، حيث \(e\) هو العنصر المحايد، إذا كان .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'c', 'e2q3')">(a) \(\{e\} \neq H \subset G\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'c', 'e2q3')">(b) \(\{e\} \neq H = G\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'c', 'e2q3')">(c) \(\{e\} = H \subset G\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'c', 'e2q3')">(d) \(\{e\} \neq H \neq G\)</button>
+    </div>
+    <div class="feedback-box" id="e2q3-feedback"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">4</span> لزمرة الأعداد الصحيحة مع الجمع مولدان فقط وهما .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'e2q4')">(a) \(\{1, 2\}\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'e2q4')">(b) \(\{-1, 2\}\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'e2q4')">(c) \(\{-1, -2\}\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'e2q4')">(d) \(\{-1, 1\}\)</button>
+    </div>
+    <div class="feedback-box" id="e2q4-feedback"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">5</span> أي تبديلة لابد وأن تكون .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'e2q5')">(a) فردية أو زوجية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'e2q5')">(b) فردية فقط</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'e2q5')">(c) زوجية فقط</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'e2q5')">(d) لا فردية ولا زوجية</button>
+    </div>
+    <div class="feedback-box" id="e2q5-feedback"></div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">6</span> أي زمرة دورانية رتبتها غير محدودة تتماثل مع الزمرة .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'b', 'e2q6')">(a) \((\Z_n, +)\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'b', 'e2q6')">(b) \((\Z, +)\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'b', 'e2q6')">(c) \((\Q^+, +)\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'b', 'e2q6')">(d) \((\Z^+, +)\)</button>
+    </div>
+    <div class="feedback-box" id="e2q6-feedback"></div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">7</span> رتبة أي عنصر \(a \in G\) من الزمرة \((G, *)\) هو ................. موجب \(k\) يحقق \(a^k = e\)، حيث \(e\) هو العنصر المحايد.</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'c', 'e2q7')">(a) أكبر عدد صحيح</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'c', 'e2q7')">(b) أكبر عدد نسبي</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'c', 'e2q7')">(c) أصغر عدد صحيح</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'c', 'e2q7')">(d) أصغر عدد نسبي</button>
+    </div>
+    <div class="feedback-box" id="e2q7-feedback"></div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">8</span> أي زمرة جزئية من زمرة دورانية منتهاية تكون .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'e2q8')">(a) دورانية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'e2q8')">(b) إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'e2q8')">(c) منتهاية الرتبة</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'e2q8')">(d) كل ما سبق</button>
+    </div>
+    <div class="feedback-box" id="e2q8-feedback"></div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">9</span> كل الزمر الجزئية الممكنة من الزمرة \((\Z, +)\) هي .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'e2q9')">(a) \(\Z^n\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'e2q9')">(b) \(\Z_n\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'e2q9')">(c) \(\Z n\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'e2q9')">(d) \(n\Z\)</button>
+    </div>
+    <div class="feedback-box" id="e2q9-feedback"></div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">10</span> مجموعة القوى للمجموعة \(X\) مع عملية الاتحاد تمثل .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'c', 'e2q10')">(a) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'c', 'e2q10')">(b) شبيهة زمرة</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'c', 'e2q10')">(c) شبيهة زمرة بمحايد</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'c', 'e2q10')">(d) حلقة</button>
+    </div>
+    <div class="feedback-box" id="e2q10-feedback"></div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">11</span> بفرض أن العملية الثنائية \(*\) معرفة على عناصر مجموعة الأعداد القياسية بالعلاقة \(a * b = \frac{ab}{3}\)، فإن العنصر المحايد هو .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'c', 'e2q11')">(a) \(3a\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'c', 'e2q11')">(b) \(3b\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'c', 'e2q11')">(c) \(3\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'c', 'e2q11')">(d) \(5\)</button>
+    </div>
+    <div class="feedback-box" id="e2q11-feedback"></div>
+  </div>
+
+  <h3 style="text-align:center; margin: 2rem 0;">— الصفحة التالية —</h3>
+  <h3 style="text-align:center;">السؤال الثاني: ضع علامة صح أو خطأ أمام كل عبارة (10 درجة، درجة لكل نقطة)</h3>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">1</span> في أي زمرة العنصر المحايد وحيد فهو.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf1')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf1')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf1-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">2</span> قوانين الحذف محققة في أي زمرة.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf2')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf2')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf2-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">3</span> أي زمرة إبدالية لابد وأن تكون دورية.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf3')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf3')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf3-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">4</span> زمرة مجموعة الأعداد الصحيحة الصحيحة تكتب على الصورة \(\langle 1 \rangle\).</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf4')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf4')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf4-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">5</span> حاصل ضرب تبديلتين فرديتين يكون تبديلة زوجية.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf5')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf5')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf5-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">6</span> أي راسم تقابل من مجموعة إلى نفسها يمثل تبديلة.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf6')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf6')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf6-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">7</span> مجموعة كل التبديلات الزوجية تمثل زمرة مع عملية ضرب التبديلات.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf7')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf7')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf7-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">8</span> اتحاد أي زمرتين جزئيتين من زمرة ما يكون زمرة جزئية منها.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf8')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf8')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf8-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">9</span> أي زمرة جزئية من زمرة دورية لا تكون دورية.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf9')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf9')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf9-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">10</span> الزمرة لا تكون إبدالية إذا كان كل عنصر معكوس أو نفسه.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, false, 'e2tf10')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, true, 'e2tf10')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e2tf10-feedback"></div>
+  </div>
+
+  <h3 style="text-align:center; margin: 2rem 0;">السؤال الثالث: (21 درجة، لكل نقطة 7 درجات)</h3>
+
+  <div class="essay-card">
+    <div class="essay-question">1- أوحد رتبة كل عنصر من عناصر الزمرة \(G = \{1, -1, i, -i\}\) مع عملية الضرب.</div>
+  </div>
+
+  <div class="essay-card">
+    <div class="essay-question">2- يفترض أن \((G, *)\) زمرة فإنها تكون زمرة إبدالية إذا وفقط إذا كان \((a*b)^2 = a^2 * b^2, \forall a, b \in G\).</div>
+  </div>
+
+  <div class="essay-card">
+    <div class="essay-question">3- أوجد كل الزمر الجزئية الممكنة من زمرة تماثلات المثلث المتساوي الأضلاع \(S_3\).</div>
+    <div class="essay-hint" onclick="this.classList.toggle('hidden'); this.nextElementSibling.classList.toggle('hidden');">اضغط لعرض التلميح</div>
+    <div class="essay-hint hidden">
+      التلميح: ابدأ بالعناصر: \(e, (12), (13), (23), (123), (132)\).<br>
+      الزمر الجزئية التافهة: \(\{e\}\) و \(S_3\).<br>
+      أوجد الزمر الجزئية من الرتبة 2 و 3.
+    </div>
+  </div>
+
+  <div style="text-align:center; margin: 2rem 0;">
+    <p style="color: var(--text-muted);">انتهت الأسئلة مع أطيب الأمنيات بالتوفيق والنجاح</p>
+  </div>
+
+  <div class="understood-section" data-id="exam2_complete">
+    <button class="understood-btn" onclick="markUnderstood(this, 'exam2_complete')">✓ أكملت هذا الامتحان</button>
+  </div>
+</section>
+
+<!-- ========== EXAM 3: 2024-2025 (2) ========== -->
+<section class="section" id="exam3">
+  <h2 class="section-title">امتحان نهاية الفصل الدراسي الثاني 2024-2025 (2)</h2>
+
+  <div class="exam-header">
+    <h3>كلية العلوم بسوهاج - قسم الرياضيات | الفرقة الأولى لاحة موحدة - الشعبة: أساسي رياضيات</h3>
+    <p>المادة: نظرية الزمر | الوقت: ساعتان | الدرجة: 70 درجة</p>
+    <p>التاريخ: السبت 2025/5/31 | المدة: 3 ساعات</p>
+  </div>
+
+  <h3 style="text-align:center;">الامتحان في صفحتين</h3>
+  <h3 style="text-align:center;">السؤال الأول: اختار الإجابة الصحيحة (33 درجة، لكل نقطة ثلاث درجات)</h3>
+
+  <!-- Q1 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">1</span> مجموعة كل الرواسم الشامل من مجموعة ما \(A\) مع عملية الفرق المتماثل تكون .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'b', 'e3q1')">(a) زمرة غير إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'b', 'e3q1')">(b) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'b', 'e3q1')">(c) شبيهة زمرة</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'b', 'e3q1')">(d) شبيهة زمرة غير إبدالية</button>
+    </div>
+    <div class="feedback-box" id="e3q1-feedback"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">2</span> مجموعة كل المصفوفات المربعة مع عملية جمع المصفوفات تمثل .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'e3q2')">(a) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'e3q2')">(b) زمرة غير إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'e3q2')">(c) شبيهة زمرة فقط</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'e3q2')">(d) شبيهة زمرة بمحايد</button>
+    </div>
+    <div class="feedback-box" id="e3q2-feedback"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">3</span> تكون \((H, *)\) زمرة جزئية تافهة من الزمرة \((G, *)\)، حيث \(e\) هو العنصر المحايد، إذا كان .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'c', 'e3q3')">(a) \(\{e\} \neq H \subset G\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'c', 'e3q3')">(b) \(\{e\} \neq H = G\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'c', 'e3q3')">(c) \(\{e\} = H \subset G\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'c', 'e3q3')">(d) \(\{e\} \neq H \neq G\)</button>
+    </div>
+    <div class="feedback-box" id="e3q3-feedback"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">4</span> لزمرة الأعداد الصحيحة مع الجمع مولدان فقط وهما .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'e3q4')">(a) \(\{1, 2\}\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'e3q4')">(b) \(\{-1, 2\}\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'e3q4')">(c) \(\{-1, -2\}\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'e3q4')">(d) \(\{-1, 1\}\)</button>
+    </div>
+    <div class="feedback-box" id="e3q4-feedback"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">5</span> أي تبديلة لابد وأن تكون .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'e3q5')">(a) فردية أو زوجية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'e3q5')">(b) فردية فقط</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'e3q5')">(c) زوجية فقط</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'e3q5')">(d) لا فردية ولا زوجية</button>
+    </div>
+    <div class="feedback-box" id="e3q5-feedback"></div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">6</span> أي زمرة دورانية رتبتها غير محدودة تتماثل مع الزمرة .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'b', 'e3q6')">(a) \((\Z_n, +)\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'b', 'e3q6')">(b) \((\Z, +)\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'b', 'e3q6')">(c) \((\Q^+, +)\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'b', 'e3q6')">(d) \((\Z^+, +)\)</button>
+    </div>
+    <div class="feedback-box" id="e3q6-feedback"></div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">7</span> رتبة أي عنصر \(a \in G\) من الزمرة \((G, *)\) هو ................. موجب \(k\) يحقق \(a^k = e\)، حيث \(e\) هو العنصر المحايد.</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'c', 'e3q7')">(a) أكبر عدد صحيح</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'c', 'e3q7')">(b) أكبر عدد نسبي</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'c', 'e3q7')">(c) أصغر عدد صحيح</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'c', 'e3q7')">(d) أصغر عدد نسبي</button>
+    </div>
+    <div class="feedback-box" id="e3q7-feedback"></div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">8</span> أي زمرة جزئية من زمرة دورانية منتهاية تكون .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'a', 'e3q8')">(a) دورانية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'a', 'e3q8')">(b) إبدالية</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'a', 'e3q8')">(c) منتهاية الرتبة</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'a', 'e3q8')">(d) كل ما سبق</button>
+    </div>
+    <div class="feedback-box" id="e3q8-feedback"></div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">9</span> كل الزمر الجزئية الممكنة من الزمرة \((\Z, +)\) هي .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'd', 'e3q9')">(a) \(\Z^n\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'd', 'e3q9')">(b) \(\Z_n\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'd', 'e3q9')">(c) \(\Z n\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'd', 'e3q9')">(d) \(n\Z\)</button>
+    </div>
+    <div class="feedback-box" id="e3q9-feedback"></div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">10</span> مجموعة القوى للمجموعة \(X\) مع عملية الاتحاد تمثل .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'c', 'e3q10')">(a) زمرة إبدالية</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'c', 'e3q10')">(b) شبيهة زمرة</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'c', 'e3q10')">(c) شبيهة زمرة بمحايد</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'c', 'e3q10')">(d) حلقة</button>
+    </div>
+    <div class="feedback-box" id="e3q10-feedback"></div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">11</span> بفرض أن العملية الثنائية \(*\) معرفة على عناصر مجموعة الأعداد القياسية بالعلاقة \(a * b = \frac{ab}{3}\)، فإن العنصر المحايد هو .....................</div>
+    <div class="options-grid">
+      <button class="option-btn" data-opt="a" onclick="checkAnswer(this, 'a', 'c', 'e3q11')">(a) \(3a\)</button>
+      <button class="option-btn" data-opt="b" onclick="checkAnswer(this, 'b', 'c', 'e3q11')">(b) \(3b\)</button>
+      <button class="option-btn" data-opt="c" onclick="checkAnswer(this, 'c', 'c', 'e3q11')">(c) \(3\)</button>
+      <button class="option-btn" data-opt="d" onclick="checkAnswer(this, 'd', 'c', 'e3q11')">(d) \(5\)</button>
+    </div>
+    <div class="feedback-box" id="e3q11-feedback"></div>
+  </div>
+
+  <h3 style="text-align:center; margin: 2rem 0;">— الصفحة التالية —</h3>
+  <h3 style="text-align:center;">السؤال الثاني: ضع علامة صح أو خطأ أمام كل عبارة (10 درجة، درجة لكل نقطة)</h3>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">1</span> في أي زمرة العنصر المحايد وحيد فهو.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf1')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf1')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf1-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">2</span> قوانين الحذف محققة في أي زمرة.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf2')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf2')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf2-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">3</span> أي زمرة إبدالية لابد وأن تكون دورية.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf3')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf3')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf3-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">4</span> زمرة مجموعة الأعداد الصحيحة الصحيحة تكتب على الصورة \(\langle 1 \rangle\).</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf4')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf4')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf4-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">5</span> حاصل ضرب تبديلتين فرديتين يكون تبديلة زوجية.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf5')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf5')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf5-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">6</span> أي راسم تقابل من مجموعة إلى نفسها يمثل تبديلة.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf6')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf6')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf6-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">7</span> مجموعة كل التبديلات الزوجية تمثل زمرة مع عملية ضرب التبديلات.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf7')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf7')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf7-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">8</span> اتحاد أي زمرتين جزئيتين من زمرة ما يكون زمرة جزئية منها.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf8')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf8')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf8-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">9</span> أي زمرة جزئية من زمرة دورية لا تكون دورية.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf9')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf9')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf9-feedback"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text"><span class="question-number">10</span> الزمرة لا تكون إبدالية إذا كان كل عنصر معكوس أو نفسه.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="checkTF(this, false, 'e3tf10')">صح</button>
+      <button class="tf-btn" onclick="checkTF(this, true, 'e3tf10')">خطأ</button>
+    </div>
+    <div class="feedback-box" id="e3tf10-feedback"></div>
+  </div>
+
+  <h3 style="text-align:center; margin: 2rem 0;">السؤال الثالث: (21 درجة، لكل نقطة 7 درجات)</h3>
+
+  <div class="essay-card">
+    <div class="essay-question">1- أوحد رتبة كل عنصر من عناصر الزمرة \(G = \{1, -1, i, -i\}\) مع عملية الضرب.</div>
+  </div>
+
+  <div class="essay-card">
+    <div class="essay-question">2- ليكن \(G = S_3\) و \(H = \{e, (1\ 2\ 3), (1\ 3\ 2)\}\). أوجد عناصر الزمرة \(G/H\).</div>
+  </div>
+
+  <div class="essay-card">
+    <div class="essay-question">3- برهن أن الراسم \(\varphi: (\R^+, +) \to (\R, \cdot)\) والمعرف بالقاعدة \(\varphi(x) = \ln x, \forall x \in \R^+\) هو تماثل.</div>
+  </div>
+
+  <div style="text-align:center; margin: 2rem 0;">
+    <p style="color: var(--text-muted);">انتهت الأسئلة مع أطيب الأمنيات بالتوفيق والنجاح</p>
+  </div>
+
+  <div class="understood-section" data-id="exam3_complete">
+    <button class="understood-btn" onclick="markUnderstood(this, 'exam3_complete')">✓ أكملت هذا الامتحان</button>
+  </div>
+</section>
+
+<!-- ========== CERTIFICATE OVERLAY ========== -->
+<div class="certificate-overlay" id="certOverlay">
+  <div class="certificate-card">
+    <div class="cert-ribbon">\(\star\)</div>
+    <div class="cert-title">شهادة إتمام</div>
+    <div class="cert-subtitle">Certificate of Completion | Flasha</div>
+    <div style="font-size: 3rem; margin: 1rem 0;">\(\mathbb{G}\)</div>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">تُمنح هذه الشهادة بفخر إلى</p>
+    <input class="cert-name-input" id="certNameInput" type="text" placeholder="اكتب اسمك هنا" value="طالب نظرية الزمر">
+    <div class="cert-name" id="certStudentName">طالب نظرية الزمر</div>
+    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 1rem;">
+      لإتمامه\ـا بنجاح مقرر <strong>نظرية الزمر (Group Theory)</strong><br>
+      بمعدل تقدم <span id="certProgress" style="color: var(--accent-success); font-weight: 700;">90%</span><br>
+      <span style="font-size: 0.75rem;">جامعة سوهاج - كلية العلوم - قسم الرياضيات</span>
+    </p>
+    <div class="cert-details">
+      <p>تم إصدار هذه الشهادة إلكترونياً | Flasha</p>
+      <p id="certDate"></p>
+    </div>
+    <div style="margin-top: 1.5rem;">
+      <button class="cert-print" onclick="printCertificate()">\(🖨\) طباعة الشهادة</button>
+      <button class="cert-close" onclick="closeCertificate()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== INSTALL PROMPT ========== -->
+<div class="install-prompt" id="installPrompt">
+  <span class="install-text">
+    <strong>ثبت التطبيق</strong> لتشغيله بدون إنترنت! 📱
+  </span>
+  <button class="install-btn" id="installBtn" onclick="installApp()">تثبيت الآن</button>
+  <button class="install-dismiss" onclick="dismissInstall()">\(✕\)</button>
+</div>
+
+<!-- ========== FOOTER ========== -->
+<footer class="site-footer">
+  <p class="footer-text">
+    نظرية الزمر - Group Theory | جامعة سوهاج | Flasha
+    <span class="vodafone"> | فودافون كاش: 01015499711</span>
+  </p>
+</footer>
+
+</main>
+</div>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script>
+// ============================================================
+// GROUP THEORY APP - COMPLETE JAVASCRIPT
+// ============================================================
+
+// ========== STATE ==========
+let currentSection = 'home';
+let deferredPrompt = null;
+const TOTAL_SECTIONS = 17; // Total trackable sections for progress
+let typedSections = {}; // Track which sections already had math rendered
+
+// ========== DATA: EXAM ANSWER FEEDBACK ==========
+const examFeedback = {
+  // Exam 1 - MCQ
+  'q1': { correct: 'b', explanation: 'مجموعة الرواسم الشامل (Permutations) مع تركيب الرواسم تكون زمرة إبدالية فقط عند n=1,2. لكن السؤال يشير لـ "الرواسم الشامل من مجموعة الى نفسها" وهي زمرة الإحلال S_n. المجموعة مع العملية \u2206 (الفرق التماثلي) تكون زمرة إبدالية.' },
+  'q2': { correct: 'b', explanation: 'مجموعة المصفوفات المربعة مع الجمع تكون زمرة إبدالية لأن جمع المصفوفات إبدالي وله عنصر محايد (الصفري) ومعكوس (السالب) وإغلاقي.' },
+  'q3': { correct: 'a', explanation: 'nZ = {nk : k ∈ Z} هي زمرة جزئية من (Z,+) وبالتالي زمرة إبدالية. الإغلاق: nk + nm = n(k+m) ∈ nZ. المحايد: 0 = n·0. العكس: -(nk) = n(-k).' },
+  'q4': { correct: 'a', explanation: 'كل زمرة دورية منتهية الرتبة n تتماثل مع (Z_n, ⊕). هذا التماثل: φ(g^k) = [k] حيث g مولد.' },
+  'q5': { correct: 'b', explanation: 'الزمرة الدورية G = ⟨g⟩ إبدالية: ab = g^m · g^n = g^{m+n} = g^{n+m} = g^n · g^m = ba.' },
+  'q6': { correct: 'd', explanation: 'راسم التماثل بين زمرتين هو أولاً تشاكل (يحفظ العملية)، وثانياً تقابل (bijective) أي إحادي وشامل في آن واحد. إذن هو كل ما سبق.' },
+  'q7': { correct: 'c', explanation: 'الشرط a*b = b*a هو شرط الزمرة الإبدالية وليس شرطاً من شروط الزمرة العامة. الزمرة تحتاج: إغلاق، تجميعية، محايد، عكس فقط.' },
+  'q8': { correct: 'd', explanation: 'في زمرة إبدالية: (a*b)^{-1} = b^{-1}*a^{-1} = a^{-1}*b^{-1} (للإبدالية) = (b*a)^{-1} = (a*b)^{-1}. إذن كل ما سبق صحيح.' },
+  'q9': { correct: 'd', explanation: 'كل زمرة جزئية من (Z,+) هي من الصورة nZ = {nk : k ∈ Z} لبعض n ≥ 0. هذا نتيجة مباشرة من أن (Z,+) دورية.' },
+  'q10': { correct: 'a', explanation: 'H = {e, (123), (132)} = A_3 (الزمرة البديلة). |H| = 3 = |S_3|/2. أي زمرة جزئية من الرتبة n/2 في زمرة الرتبة n هي ناظمة (قياسية).' },
+  'q11': { correct: 'b', explanation: 'للعنصر المحايد e: a*e = a + e - ae = a ⇒ e - ae = 0 ⇒ e(1-a) = 0. هذا ينطبق على كل a ≠ 1 عند e = 0. التحقق: a*0 = a + 0 - a·0 = a ✓' },
+  'q12': { correct: 'd', explanation: 'Q* = Q - {0} مع الضرب. الإغلاق: حاصل ضرب عددين نسبيين غير صفريين هو عدد نسبي غير صفري. المحايد: 1. العكس: 1/a. إبدالية: ab = ba. إذن هي زمرة إبدالية (خلاف ذلك خطأ).' },
+  'q13': { correct: 'd', explanation: '(Z_n^*, ⊗) زمرة إبدالية عندما n أولي (نظرية أويلر). n = 2, 3, 7 كلها أولية، إذن كل ما سبق.' },
+  'q14': { correct: 'a', explanation: 'زمرة التماثلات الهندسية للشكل الخماسي المنتظم = D_5 (زمرة ثنائية). الرتبة = 2×5 = 10 (5 دورات + 5 انعكاسات).' },
+  'q15': { correct: 'd', explanation: 'زمرة التماثلات للخماسي المنتظم (الرتبة 10) هي زمرة جزئية من S_5 (زمرة التباديل على 5 عناصر، رتبتها 5! = 120).' },
+  'q16': { correct: 'b', explanation: 'تبديلة الوحدة e = () تكتب على صورة 0 دورات متناوبة (أو اثنين من الدورات التي تلغي بعضها) = دورة زوجية.' },
+  'q17': { correct: 'a', explanation: '(13)(24) في زمرة تماثلات المربع: المربع بزوايا 1,2,3,4. التبديلة (13)(24) تبادل 1↔3 و 2↔4. هذا دوران بزاوية 180°.' },
+  'q18': { correct: 'd', explanation: 'Ker(φ) = {k ∈ Z : φ(k) = [0]} = {k ∈ Z : [k] = [0]} = {k ∈ Z : n|k} = nZ.' },
+  'q19': { correct: 'a', explanation: 'H ناظمة في G ⟺ gHg^{-1} = H لكل g ∈ G ⟺ g^{-1}hg ∈ H لكل h ∈ H, g ∈ G. هذا هو التعريف القياسي.' },
+  'q20': { correct: 'a', explanation: 'Z_n^* = U(n) مع ⊗. عندما n أولي، Z_n^* زمرة إبدالية (من الرتبة n-1). هذا مباشر من خواص الأعداد modulo أولي.' },
+
+  // Exam 2
+  'e2q1': { correct: 'b', explanation: 'مجموعة القوى P(X) مع الفرق التماثلي Δ تشكل زمرة إبدالية: (AΔB)ΔC = AΔ(BΔC)، المحايد ∅، العكس A^{-1} = A، وAΔB = BΔA.' },
+  'e2q2': { correct: 'a', explanation: 'مجموعة M_n(R) مع جمع المصفوفات: إغلاق (مجموع مصفوفتين من نفس الحجم)، تجميعي، محايد الصفري، العكس السالب، إبدالي. إذن زمرة إبدالية.' },
+  'e2q3': { correct: 'c', explanation: 'الزمرة الجزئية التافهة (Trivial) هي {e} فقط (ليست كل G ولا تحتوي على غير المحايد). أي أن H = {e} ⊂ G.' },
+  'e2q4': { correct: 'd', explanation: '(Z,+) دورية مولداتها 1 و -1: ⟨1⟩ = {n·1 : n ∈ Z} = Z، و⟨-1⟩ = {n·(-1)} = Z. العناصر الأخرى لا تولد Z.' },
+  'e2q5': { correct: 'a', explanation: 'كل تبديلة إما زوجية (تُكتب بعدد زوجي من التبادلات) أو فردية (عدد فردي). هذا التصنيف شامل ومتبادل الحصر.' },
+  'e2q6': { correct: 'b', explanation: 'الزمرة الدورية غير المنتهية تتماثل مع (Z,+) عن طريق φ(g^n) = n حيث g مولد.' },
+  'e2q7': { correct: 'c', explanation: 'رتبة العنصر = أصغر عدد صحيح موجب k حيث a^k = e. هذا هو التعريف المباشر.' },
+  'e2q8': { correct: 'a', explanation: 'كل زمرة جزئية من زمرة دورية هي دورية (ومنها إبدالية ومنتهية إذا الأصل منتهية).' },
+  'e2q9': { correct: 'd', explanation: 'كل زمرة جزئية من (Z,+) = nZ لبعض n ≥ 0.' },
+  'e2q10': { correct: 'c', explanation: 'P(X) مع ∪: إغلاق نعم، تجميعي نعم، محايد = X (A ∪ X = X)، لكن العكس لا يوجد. إذن شبيهة زمرة بمحايد (Monoid).' },
+  'e2q11': { correct: 'c', explanation: 'للعنصر المحايد e: a*e = ae/3 = a ⇒ e = 3 (عند a ≠ 0). التحقق: a*3 = a·3/3 = a ✓' },
+
+  // Exam 3
+  'e3q1': { correct: 'b', explanation: 'P(X) مع Δ تشكل زمرة إبدالية كما في الامتحان الأول.' },
+  'e3q2': { correct: 'a', explanation: 'M_n(R) مع + زمرة إبدالية كما في الامتحان الأول.' },
+  'e3q3': { correct: 'c', explanation: 'الزمرة الجزئية التافهة = {e} ⊂ G (ليست G نفسها).' },
+  'e3q4': { correct: 'd', explanation: 'مولدات (Z,+) هي 1 و -1 فقط.' },
+  'e3q5': { correct: 'a', explanation: 'كل تبديلة إما زوجية أو فردية.' },
+  'e3q6': { correct: 'b', explanation: 'الزمرة الدورية غير المنتهية ≅ (Z,+).' },
+  'e3q7': { correct: 'c', explanation: 'أصغر عدد صحيح موجب k حيث a^k = e.' },
+  'e3q8': { correct: 'a', explanation: 'كل زمرة جزئية من دورية هي دورية.' },
+  'e3q9': { correct: 'd', explanation: 'كل زمر جزئي من Z هو nZ.' },
+  'e3q10': { correct: 'c', explanation: 'P(X) مع ∪: شبيهة زمرة بمحايد X.' },
+  'e3q11': { correct: 'c', explanation: 'e = 3 لأن a*3 = a·3/3 = a.' },
+};
+
+// True/False feedback
+const tfFeedback = {
+  // Exam 1 T/F
+  'tf1_1': { correct: true, explanation: 'في أي زمرة، المعادلة a*y = b لها حل وحيد: y = a^{-1}*b. هذا نتيجة مباشرة من وجود العنصر العكسي والمحايد.' },
+  'tf1_2': { correct: true, explanation: 'قانون الإلغاء محقق في كل زمرة: إذا a*b = a*c فبضرب الطرفين بـ a^{-1} من اليسار: b = c.' },
+  'tf1_3': { correct: false, explanation: 'خطأ! (Z_2 × Z_2) إبدالية لكنها ليست دورية (كل عنصر غير المحايد له رتبة 2).' },
+  'tf1_4': { correct: false, explanation: 'خطأ! (123)^2 = (132) ≠ e في S_3. مربع تبديلة ليس بالضرورة الوحدة.' },
+  'tf1_5': { correct: true, explanation: 'صحيح! راسم تقابل (bijection) من مجموعة إلى نفسها هو بالتعريف تبديلة.' },
+  'tf1_6': { correct: true, explanation: 'صحيح! مجموعة التبديلات الفردية لا تحتوي على المحايد (e زوجية)، إذن ليست زمرة.' },
+  'tf1_7': { correct: false, explanation: 'خطأ! علاقة التماثل ≡ هي علاقة تكافؤ (انعكاسية، تماثلية، ترانزيتيفية).' },
+  'tf1_8': { correct: true, explanation: 'صحيح! (Z_n, ⊕) زمرة إبدالية لكل n موجب: [a]⊕[b] = [a+b] = [b+a].' },
+  'tf1_9': { correct: true, explanation: 'صحيح! اتحاد زمرتين جزئيتين ليس بالضرورة زمرة جزئية (إلا إذا كان أحدهما متضمن في الآخر).' },
+  'tf1_10': { correct: false, explanation: 'خطأ! كل زمرة جزئية من زمرة دورية هي دورية. هذا مبرهنة مهمة.' },
+  'tf1_11': { correct: true, explanation: 'صحيح! في زمرة دورية G = ⟨g⟩ منتهية، |G| = |g| (رتبة المولد = رتبة الزمرة).' },
+  'tf1_12': { correct: true, explanation: 'صحيح! من Lagrange: رتبة أي عنصر تقسم رتبة الزمرة.' },
+  'tf1_13': { correct: true, explanation: 'صحيح! كل زمرة (G,*) فيها محايد وإغلاق وتجميعية، إذن هي مونويد (بتعريف أوسع).' },
+  'tf1_14': { correct: true, explanation: 'صحيح! الراسم المحافظ (Homomorphism) يحافظ على العملية وبالتالي على الخواص الزمرية.' },
+  'tf1_15': { correct: false, explanation: 'خطأ! إذا x^2 = e للكل، فـ (xy)^2 = xyxy = e ⇒ xy = y^{-1}x^{-1} = yx (لأن x=x^{-1}). إذن الزمرة إبدالية!' },
+
+  // Exam 2 T/F
+  'e2tf1': { correct: true, explanation: 'العنصر المحايد فريد في أي زمرة.' },
+  'e2tf2': { correct: true, explanation: 'قوانين الحذف محققة في كل زمرة.' },
+  'e2tf3': { correct: false, explanation: 'خطأ! V_4 = Z_2 × Z_2 إبدالية لكنها ليست دورية.' },
+  'e2tf4': { correct: true, explanation: 'Z = ⟨1⟩ = {n·1 : n ∈ Z} ✓' },
+  'e2tf5': { correct: true, explanation: 'تبديلة فردية × تبديلة فردية = تبديلة زوجية (فردي + فردي = زوجي).' },
+  'e2tf6': { correct: true, explanation: 'راسم تقابل من مجموعة إلى نفسها = تبديلة.' },
+  'e2tf7': { correct: true, explanation: 'A_n (التبديلات الزوجية) زمرة جزئية من S_n.' },
+  'e2tf8': { correct: false, explanation: 'خطأ! اتحاد زمرتين جزئيتين ليس زمرة جزئية إلا بشرط.' },
+  'e2tf9': { correct: false, explanation: 'خطأ! كل زمرة جزئية من دورية هي دورية.' },
+  'e2tf10': { correct: false, explanation: 'خطأ! إذا x^2=e للكل فالزمرة إبدالية.' },
+
+  // Exam 3 T/F
+  'e3tf1': { correct: true, explanation: 'العنصر المحايد فريد في أي زمرة.' },
+  'e3tf2': { correct: true, explanation: 'قوانين الحذف محققة في كل زمرة.' },
+  'e3tf3': { correct: false, explanation: 'خطأ! V_4 إبدالية لكنها ليست دورية.' },
+  'e3tf4': { correct: true, explanation: 'Z = ⟨1⟩ ✓' },
+  'e3tf5': { correct: true, explanation: 'فردي × فردي = زوجي.' },
+  'e3tf6': { correct: true, explanation: 'تقابل من مجموعة إلى نفسها = تبديلة.' },
+  'e3tf7': { correct: true, explanation: 'A_n زمرة.' },
+  'e3tf8': { correct: false, explanation: 'خطأ! اتحاد زمرتين ليس بالضرورة زمرة.' },
+  'e3tf9': { correct: false, explanation: 'خطأ! كل زمرة جزئية من دورية هي دورية.' },
+  'e3tf10': { correct: false, explanation: 'خطأ! إذا x^2=e للكل فالزمرة إبدالية.' },
+};
+
+// ========== SECTION NAVIGATION ==========
+function showSection(sectionId) {
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  // Show target section
+  const target = document.getElementById(sectionId);
+  if (target) {
+    target.classList.add('active');
+    currentSection = sectionId;
+
+    // Update page title
+    const titles = {
+      'home': 'الصفحة الرئيسية',
+      'ch1': 'المجموعات والعمليات',
+      'ch2': 'العلاقات والمساقط',
+      'ch3': 'العمليات الثنائية',
+      'ch4': 'مفهوم الزمرة',
+      'ch5': 'أمثلة وتدريبات',
+      'ch6': 'عناصر الزمرة',
+      'ch7': 'الزمر التبديلية',
+      'ch8': 'الأعداد Modulo n',
+      'ch9': 'الزمر الدورية',
+      'ch10': 'الزمر الناظمة',
+      'ch11': 'Cosets و Lagrange',
+      'ch12': 'زمرة القسمة',
+      'ch13': 'التشاكل والتماثل',
+      'formula': 'ملخص القوانين',
+      'exam1': 'امتحان 2023-2024',
+      'exam2': 'امتحان 2024-2025 (1)',
+      'exam3': 'امتحان 2024-2025 (2)'
+    };
+    document.getElementById('pageTitle').textContent = titles[sectionId] || 'نظرية الزمر';
+
+    // Update nav links
+    document.querySelectorAll('.nav-link').forEach(l => {
+      l.classList.toggle('active', l.dataset.section === sectionId);
+    });
+
+    // Render math (once per section, when browser is idle)
+    if (typeof MathJax !== 'undefined' && !typedSections[sectionId]) {
+      typedSections[sectionId] = true;
+      if (window.requestIdleCallback) {
+        requestIdleCallback(() => MathJax.typesetPromise([target]).catch(() => {}), { timeout: 1500 });
+      } else {
+        setTimeout(() => MathJax.typesetPromise([target]).catch(() => {}), 300);
+      }
+    }
+
+    // Scroll to top
+    window.scrollTo(0, 0);
+
+    // Close sidebar on mobile
+    closeSidebar();
+  }
+}
+
+// ========== PROGRESS TRACKING ==========
+function getProgress() {
+  try {
+    const saved = localStorage.getItem('groupTheoryProgress');
+    return saved ? JSON.parse(saved) : {};
+  } catch { return {}; }
+}
+
+function saveProgress(progress) {
+  try {
+    localStorage.setItem('groupTheoryProgress', JSON.stringify(progress));
+  } catch {}
+}
+
+function markUnderstood(btn, sectionId) {
+  const progress = getProgress();
+  progress[sectionId] = true;
+  saveProgress(progress);
+
+  btn.classList.add('understood');
+  btn.textContent = '✓ تم';
+  btn.disabled = true;
+
+  // Mark nav link
+  const navLink = document.querySelector(`.nav-link[data-section="${sectionId}"]`);
+  if (navLink) navLink.classList.add('completed');
+
+  updateProgressBar();
+  checkCertificate();
+}
+
+function updateProgressBar() {
+  const progress = getProgress();
+  const completed = Object.values(progress).filter(v => v).length;
+  const percent = Math.min(100, Math.round((completed / TOTAL_SECTIONS) * 100));
+
+  document.getElementById('progressFill').style.width = percent + '%';
+  document.getElementById('progressPercent').textContent = percent + '%';
+
+  // Update nav completed states
+  Object.keys(progress).forEach(id => {
+    const navLink = document.querySelector(`.nav-link[data-section="${id}"]`);
+    if (navLink && progress[id]) navLink.classList.add('completed');
+  });
+
+  return percent;
+}
+
+function resetProgress() {
+  if (confirm('هل أنت متأكد من إعادة تعيين تقدمك؟')) {
+    localStorage.removeItem('groupTheoryProgress');
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('completed'));
+    document.querySelectorAll('.understood-btn').forEach(b => {
+      b.classList.remove('understood');
+      b.disabled = false;
+      if (b.textContent.includes('تم')) {
+        b.textContent = '✓ فهمت هذا الجزء';
+      }
+    });
+    updateProgressBar();
+  }
+}
+
+// ========== CERTIFICATE ==========
+function checkCertificate() {
+  const percent = updateProgressBar();
+  if (percent >= 90) {
+    showCertificate();
+  }
+}
+
+function showCertificate() {
+  const overlay = document.getElementById('certOverlay');
+  overlay.classList.add('active');
+
+  // Copy name from input to display
+  const nameInput = document.getElementById('certNameInput');
+  const nameDisplay = document.getElementById('certStudentName');
+  nameDisplay.textContent = nameInput.value.trim() || 'طالب نظرية الزمر';
+
+  // Set date
+  const date = new Date();
+  document.getElementById('certDate').textContent = date.toLocaleDateString('ar-EG', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  // Set progress
+  document.getElementById('certProgress').textContent = updateProgressBar() + '%';
+
+  // Update name on input change
+  nameInput.oninput = function() {
+    nameDisplay.textContent = this.value.trim() || 'طالب نظرية الزمر';
+  };
+}
+
+function closeCertificate() {
+  document.getElementById('certOverlay').classList.remove('active');
+}
+
+function printCertificate() {
+  // Copy name before printing
+  const nameInput = document.getElementById('certNameInput');
+  const nameDisplay = document.getElementById('certStudentName');
+  nameDisplay.textContent = nameInput.value.trim() || 'طالب نظرية الزمر';
+
+  // Store current display state
+  const sections = document.querySelectorAll('.section');
+  sections.forEach(s => s.dataset.printDisplay = s.style.display);
+
+  // Hide all sections for printing
+  document.querySelectorAll('.app-container > .main-content > .content-area > .section').forEach(s => {
+    s.style.display = 'none';
+  });
+
+  // Show certificate overlay as block
+  const overlay = document.getElementById('certOverlay');
+  overlay.style.position = 'fixed';
+  overlay.style.display = 'flex';
+
+  window.print();
+
+  // Restore after print (or on dialog close)
+  setTimeout(() => {
+    sections.forEach(s => {
+      s.style.display = s.dataset.printDisplay || '';
+      delete s.dataset.printDisplay;
+    });
+    overlay.style.position = '';
+    overlay.style.display = '';
+  }, 1000);
+}
+
+// Restore sections after print
+window.addEventListener('afterprint', () => {
+  document.querySelectorAll('.section').forEach(s => {
+    if (s.dataset.printDisplay !== undefined) {
+      s.style.display = s.dataset.printDisplay || '';
+      delete s.dataset.printDisplay;
+    }
+  });
+  const overlay = document.getElementById('certOverlay');
+  overlay.style.position = '';
+  overlay.style.display = '';
+});
+
+// ========== INTERACTIVE EXAM ==========
+function checkAnswer(btn, selected, correct, qId) {
+  const card = btn.closest('.question-card');
+  const allBtns = card.querySelectorAll('.option-btn');
+  const feedbackBox = document.getElementById(qId + '-feedback');
+
+  // Disable all buttons
+  allBtns.forEach(b => b.classList.add('disabled'));
+
+  // Highlight correct answer
+  allBtns.forEach(b => {
+    if (b.dataset.opt === correct) b.classList.add('correct');
+  });
+
+  // If wrong, highlight selected
+  if (selected !== correct) {
+    btn.classList.add('wrong');
+  }
+
+  // Show feedback
+  const fb = examFeedback[qId];
+  if (fb && feedbackBox) {
+    const isCorrect = selected === correct;
+    feedbackBox.className = 'feedback-box ' + (isCorrect ? 'feedback-correct' : 'feedback-wrong');
+    feedbackBox.style.display = 'block';
+
+    if (isCorrect) {
+      feedbackBox.innerHTML = '<strong>✓ إجابة صحيحة!</strong><br>' + fb.explanation;
+    } else {
+      feedbackBox.innerHTML = '<strong>✗ إجابة خاطئة</strong><br>' +
+        'اخترت: (' + selected + ')<br>' +
+        'الإجابة الصحيحة: (' + correct + ')<br><br>' +
+        '<strong>التفسير:</strong> ' + fb.explanation;
+    }
+  }
+
+}
+
+function checkTF(btn, selected, qId) {
+  const card = btn.closest('.question-card');
+  const allBtns = card.querySelectorAll('.tf-btn');
+  const feedbackBox = document.getElementById(qId + '-feedback');
+
+  allBtns.forEach(b => b.classList.add('disabled'));
+
+  const fb = tfFeedback[qId];
+  const isCorrect = selected === fb.correct;
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => {
+      if ((b.textContent === 'صح' && fb.correct) || (b.textContent === 'خطأ' && !fb.correct)) {
+        b.classList.add('correct');
+      }
+    });
+  }
+
+  if (fb && feedbackBox) {
+    feedbackBox.className = 'feedback-box ' + (isCorrect ? 'feedback-correct' : 'feedback-wrong');
+    feedbackBox.style.display = 'block';
+
+    if (isCorrect) {
+      feedbackBox.innerHTML = '<strong>✓ إجابة صحيحة!</strong><br>' + fb.explanation;
+    } else {
+      feedbackBox.innerHTML = '<strong>✗ إجابة خاطئة</strong><br>' +
+        'الإجابة الصحيحة: ' + (fb.correct ? 'صح' : 'خطأ') + '<br><br>' +
+        '<strong>التفسير:</strong> ' + fb.explanation;
+    }
+  }
+
+}
+
+// ========== SIDEBAR ==========
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  sidebar.classList.toggle('mobile-open');
+  document.getElementById('sidebarBackdrop').classList.toggle('active');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarBackdrop').classList.remove('active');
+}
+
+// ========== PWA INSTALL ==========
+let installSupported = false;
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(choice => {
+      if (choice.outcome === 'accepted') {
+        document.getElementById('installPrompt').classList.remove('active');
+      }
+      deferredPrompt = null;
+    });
+  }
+}
+
+function dismissInstall() {
+  document.getElementById('installPrompt').classList.remove('active');
+  localStorage.setItem('installDismissed', 'true');
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installSupported = true;
+  if (!localStorage.getItem('installDismissed')) {
+    setTimeout(() => {
+      document.getElementById('installPrompt').classList.add('active');
+    }, 3000);
+  }
+});
+
+// Hide install prompt if not supported after timeout
+setTimeout(() => {
+  if (!installSupported) {
+    document.getElementById('installPrompt')?.classList.remove('active');
+  }
+}, 6000);
+
+// ========== MOBILE BACK BUTTON ==========
+window.addEventListener('popstate', (e) => {
+  if (currentSection !== 'home') {
+    e.preventDefault();
+    showSection('home');
+    history.pushState({ section: 'home' }, '', '#home');
+  }
+});
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize progress
+  updateProgressBar();
+
+  // Show install prompt if no PWA
+  if (!window.matchMedia('(display-mode: standalone)').matches && !localStorage.getItem('installDismissed')) {
+    setTimeout(() => {
+      document.getElementById('installPrompt').classList.add('active');
+    }, 5000);
+  }
+
+  // Handle initial hash
+  const hash = window.location.hash.slice(1);
+  if (hash && document.getElementById(hash)) {
+    showSection(hash);
+  }
+
+  // Push initial state for back button
+  history.pushState({ section: 'home' }, '', '#home');
+
+  // Mark already understood buttons
+  const progress = getProgress();
+  Object.keys(progress).forEach(id => {
+    if (progress[id]) {
+      const btn = document.querySelector(`.understood-section[data-id="${id}"] .understood-btn`);
+      if (btn) {
+        btn.classList.add('understood');
+        btn.textContent = '✓ تم';
+        btn.disabled = true;
+      }
+    }
+  });
+
+  // Remove assistive MML (causes tiny columns on mobile)
+  document.querySelectorAll('mjx-assistive-mml').forEach(el => el.remove());
+
+  // Wrap tables for mobile scroll
+  document.querySelectorAll('table').forEach(t => {
+    if (!t.parentElement.classList.contains('table-wrap')) {
+      const w = document.createElement('div');
+      w.className = 'table-wrap';
+      w.style.overflowX = 'auto';
+      w.style.webkitOverflowScrolling = 'touch';
+      t.parentElement.insertBefore(w, t);
+      w.appendChild(t);
+    }
+  });
+
+  // Initial MathJax render (only active section, not whole page)
+  if (typeof MathJax !== 'undefined') {
+    const active = document.querySelector('.section.active');
+    if (active) {
+      setTimeout(() => MathJax.typesetPromise([active]).catch(() => {}), 200);
+    } else {
+      setTimeout(() => MathJax.typesetPromise().catch(() => {}), 200);
+    }
+  }
+});
+
+// ========== SERVICE WORKER ==========
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('data:text/javascript,' + encodeURIComponent(`
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+    self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
+  `)).catch(() => {});
+}
+</script>
+
+</body>
+</html>
